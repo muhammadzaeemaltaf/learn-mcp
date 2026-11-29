@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "learn-mcp-step-02",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-29",
+  "kv_namespaces": [
+    // Paste the ID printed by `wrangler kv namespace create`. Local dev and tests work without it.
+    { "binding": "NOTES", "id": "efea595e7a2a4b7f97b9c44e6d1123d9" }
+  ]
+}
