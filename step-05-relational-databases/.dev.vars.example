@@ -1,0 +1,10 @@
+# Copy to .dev.vars. Generate a secret with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-me
+BETTER_AUTH_URL=http://localhost:8787
+# Google Cloud OAuth client (web application). Never commit real values.
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+# Neon dev branch, pooled string (host contains -pooler). Never commit real values.
+DATABASE_URL=postgresql://USER:PASSWORD@HOST-pooler/DB?sslmode=require
+# Migrations use a separate git-ignored file, .dev.vars.migrate, with one line:
+# MIGRATION_DATABASE_URL=<direct string, no -pooler, of the branch to migrate>

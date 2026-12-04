@@ -1,0 +1,24 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-05",
+	"main": "src/index.ts",
+	// Without this, esbuild never initialises zod for the MCP SDK and the Worker fails to start.
+	"alias": { "zod/v4": "zod" },
+	"compatibility_date": "2026-12-03",
+	"workers_dev": true,
+	// Preview URLs keep old versions reachable, with these databases.
+	"preview_urls": false,
+	// The public origin: the OAuth issuer and token audience are built from it.
+	// .dev.vars overrides it with the localhost origin.
+	"vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-05.zaeem-learn.workers.dev" },
+	// Set with `wrangler secret put`; never written here.
+	"secrets": { "required": ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET", "DATABASE_URL"] },
+	// Better Auth's users, companies, sessions and OAuth clients. Auth data only.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-05-auth",
+			"database_id": "41e9d236-fc12-4f2c-bea6-891546cc2295"
+		}
+	]
+}
