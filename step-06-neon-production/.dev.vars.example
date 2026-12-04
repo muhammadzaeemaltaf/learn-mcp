@@ -1,0 +1,18 @@
+# Copy to .dev.vars. Generate a secret with: openssl rand -base64 32
+BETTER_AUTH_SECRET=replace-me
+BETTER_AUTH_URL=http://localhost:8787
+# Google Cloud OAuth client (web application). Never commit real values.
+GOOGLE_CLIENT_ID=your-google-client-id
+GOOGLE_CLIENT_SECRET=your-google-client-secret
+
+# The database strings live in separate git-ignored files. Never commit real values.
+#
+# .dev.vars.migrate: owner role, direct string (no -pooler) of the branch to migrate.
+#   MIGRATION_DATABASE_URL=postgresql://OWNER:PASSWORD@HOST/DB?sslmode=require
+#
+# .dev.vars.hyperdrive: written by `npm run db:connector`, read by `npm run dev`. Do not edit by hand.
+#   CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE=postgresql://stockroom_connector:PASSWORD@HOST/DB?sslmode=require
+#
+# .dev.vars.test: a branch the tests may wipe, and the hosts they must never touch.
+#   TEST_DATABASE_URL=postgresql://OWNER:PASSWORD@TEST-HOST/DB?sslmode=require
+#   BLOCKED_DB_HOSTS=dev-host,production-host
