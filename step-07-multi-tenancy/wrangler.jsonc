@@ -1,0 +1,34 @@
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"name": "learn-mcp-step-07",
+	"main": "src/index.ts",
+	// Without this, esbuild never initialises zod for the MCP SDK and the Worker fails to start.
+	"alias": { "zod/v4": "zod" },
+	"compatibility_date": "2026-12-04",
+	"workers_dev": true,
+	// Preview URLs keep old versions reachable, with these databases.
+	"preview_urls": false,
+	// The public origin: the OAuth issuer and token audience are built from it.
+	// .dev.vars overrides it with the localhost origin.
+	"vars": { "BETTER_AUTH_URL": "https://learn-mcp-step-07.zaeem-learn.workers.dev" },
+	// Set with `wrangler secret put`; never written here.
+	"secrets": { "required": ["BETTER_AUTH_SECRET", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET"] },
+	// Neon (step-07 branch) through Hyperdrive, as the stockroom_connector role, with query caching off:
+	// a cached result does not know which company the transaction was set to.
+	"hyperdrive": [
+		{ "binding": "HYPERDRIVE", "id": "ae4cb6963222408f88a32df6bd0dcfeb" },
+		// The enterprise company's own Neon database (stockroom-enterprise, production branch), caching off.
+		// The tenants table in D1 names this binding; only the database router reads it.
+		{ "binding": "HYPERDRIVE_ENTERPRISE", "id": "6ed9e3b0cb14476c9fcf894d4263372d" }
+	],
+	// Company settings, cached for a minute under org:<orgId>:settings. Local dev and the tests use a local copy.
+	"kv_namespaces": [{ "binding": "SETTINGS_KV", "id": "1c62669dc12f499a9cc8e19305d4b93a" }],
+	// Better Auth's users, companies, sessions and OAuth clients. Auth data only.
+	"d1_databases": [
+		{
+			"binding": "AUTH_DB",
+			"database_name": "learn-mcp-step-07-auth",
+			"database_id": "71f384f0-5c1d-4606-a016-6da6a64e09d5"
+		}
+	]
+}
