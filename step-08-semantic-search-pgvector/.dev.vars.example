@@ -24,3 +24,8 @@ GOOGLE_CLIENT_SECRET=your-google-client-secret
 #     EXPECTED_DB_HOST=<ep-...> EXPECTED_DB_HOST_HYPERDRIVE_ENTERPRISE=<ep-...> npm run db:migrate:dev
 #   .dev.vars.hyperdrive.enterprise: written by `npm run db:connector -- --target HYPERDRIVE_ENTERPRISE`, read by `npm run dev`.
 #   .dev.vars.test: TEST_ENTERPRISE_DATABASE_URL=<enterprise test branch>; never production or dev.
+
+# .dev.vars.workers-ai (git-ignored), read only by `npm run embed`: a Cloudflare API token with Workers AI Read and Edit.
+# Keep these names: cf would use a CLOUDFLARE_API_TOKEN it found for deploys too.
+#   WORKERS_AI_API_TOKEN=your-token
+#   WORKERS_AI_ACCOUNT_ID=your-account-id

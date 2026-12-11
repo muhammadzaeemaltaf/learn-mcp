@@ -11,5 +11,5 @@
     "allowImportingTsExtensions": true,
     "skipLibCheck": true
   },
-  "include": [".cloudflare/types", "cloudflare.config.ts", "vite.config.ts", "src", "test", "scripts/migrate.ts", "scripts/seed.ts", "scripts/connector-password.ts", "scripts/dev.ts", "scripts/targets.ts", "scripts/tenant-sql.ts", "scripts/migrate-all.ts", "scripts/tenant-set.ts", "scripts/d1.ts", "vitest.config.ts"]
+  "include": [".cloudflare/types", "cloudflare.config.ts", "vite.config.ts", "src", "test", "scripts/migrate.ts", "scripts/seed.ts", "scripts/connector-password.ts", "scripts/dev.ts", "scripts/targets.ts", "scripts/tenant-sql.ts", "scripts/migrate-all.ts", "scripts/tenant-set.ts", "scripts/d1.ts", "scripts/embed.ts", "vitest.config.ts"]
 }

@@ -16,7 +16,7 @@ const { url } = checkTarget(process.env, target);
 const TABLES = [
   ["public.customers", "customer_id, name, email, city"],
   ["public.categories", "category_id, name"],
-  ["public.products", "product_id, category_id, name, price"],
+  ["public.products", "product_id, category_id, name, price, description"],
   ["public.orders", "order_id, customer_id, order_date"],
   ["public.order_items", "order_id, line_no, product_id, quantity, unit_price"],
   ["staging.flat_sales", "order_no, line_no, order_date, customer_name, customer_email, customer_city, product_name, category, price, quantity"],

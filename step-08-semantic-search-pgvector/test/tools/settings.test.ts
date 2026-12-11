@@ -39,6 +39,8 @@ describe("company settings", () => {
   });
 
   it("the cache holds only this company's row, under its own key, for about a minute", async () => {
+    // An earlier test cached B's own row; clear it so only A's read can fill a key here.
+    await env.SETTINGS_KV.delete(`org:${B}:settings`);
     await get(tokenA);
     const key = `org:${A}:settings`;
     expect(await env.SETTINGS_KV.get(key, "json")).toMatchObject({ currency: "PKR" });

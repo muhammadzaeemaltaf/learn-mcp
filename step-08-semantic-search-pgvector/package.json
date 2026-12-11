@@ -14,7 +14,9 @@
     "auth:schema": "node scripts/generate-auth-schema.ts",
     "db:migrate:dev": "node --network-family-autoselection-attempt-timeout=3000 --env-file=.dev.vars.migrate scripts/migrate-all.ts --local",
     "db:migrate:prod": "node --network-family-autoselection-attempt-timeout=3000 --env-file=.dev.vars.migrate.prod scripts/migrate-all.ts --remote",
-    "tenant:set": "node scripts/tenant-set.ts"
+    "tenant:set": "node scripts/tenant-set.ts",
+    "embed": "node --network-family-autoselection-attempt-timeout=3000 --env-file=.dev.vars.migrate --env-file-if-exists=.dev.vars.workers-ai scripts/embed.ts",
+    "embed:prod": "node --network-family-autoselection-attempt-timeout=3000 --env-file=.dev.vars.migrate.prod --env-file-if-exists=.dev.vars.workers-ai scripts/embed.ts"
   },
   "dependencies": {
     "@better-auth/cimd": "1.7.29",

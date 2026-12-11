@@ -6,7 +6,7 @@ import { QUESTIONS } from "../../src/questions";
 import { A, B, bindings, call, connect, twoCompanies } from "./setup";
 
 const TABLES = [
-  "public.categories", "public.company_settings", "public.customers", "public.order_items", "public.orders", "public.products",
+  "public.categories", "public.company_settings", "public.customers", "public.order_items", "public.orders", "public.policy_documents", "public.policy_passages", "public.products",
   "staging.flat_sales", "staging.lines_2nf", "staging.orders_2nf", "staging.sales_1nf",
 ];
 // Schemas a person added, as opposed to Postgres's own.
@@ -46,6 +46,15 @@ async function attempt(company: string | null, sql: string, params: unknown[] = 
   }
 }
 const REFUSED = "42501"; // no privilege, or a row-level security violation
+
+it.each(["public.policy_documents", "public.policy_passages"])("the connector may select, insert and delete on %s, and not update", async (table) => {
+  const { rows } = await owner.query(
+    `select has_table_privilege('stockroom_connector', $1, 'SELECT') as s, has_table_privilege('stockroom_connector', $1, 'INSERT') as i,
+       has_table_privilege('stockroom_connector', $1, 'DELETE') as d, has_any_column_privilege('stockroom_connector', $1, 'UPDATE') as u`,
+    [table],
+  );
+  expect(rows[0]).toEqual({ s: true, i: true, d: true, u: false });
+});
 
 it("covers every table there is", async () => {
   const { rows } = await owner.query(

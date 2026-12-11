@@ -26,7 +26,7 @@ const sides = () => ({
 });
 const SIDES = ["A", "B"] as const;
 const TABLES = [
-  "public.categories", "public.company_settings", "public.customers", "public.order_items", "public.orders", "public.products",
+  "public.categories", "public.company_settings", "public.customers", "public.order_items", "public.orders", "public.policy_documents", "public.policy_passages", "public.products",
   "staging.flat_sales", "staging.lines_2nf", "staging.orders_2nf", "staging.sales_1nf",
 ];
 const count = async (db: Client, sql: string, ...params: unknown[]) => (await db.query(sql, params)).rows[0].n as number;

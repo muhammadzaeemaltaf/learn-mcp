@@ -15,11 +15,14 @@ process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE 
 async function workers(hyperdrive: string, extra: Record<string, unknown> = {}, hyperdrives: Record<string, string> = {}) {
   return cloudflareTest({
     config: true,
+    // No network and no Cloudflare login: the AI binding is never called, because EMBEDDINGS=test.
+    remoteBindings: false,
     miniflare: {
       // The dedicated binding exists too, pointing nowhere until a test gives a company that tier.
       hyperdrives: { HYPERDRIVE: hyperdrive, HYPERDRIVE_ENTERPRISE: NOWHERE, ...hyperdrives },
       bindings: {
         BETTER_AUTH_URL: "http://localhost:8787",
+        EMBEDDINGS: "test",
         BETTER_AUTH_SECRET: "test-only-secret-that-is-long-enough-123",
         GOOGLE_CLIENT_ID: "test-google-id",
         GOOGLE_CLIENT_SECRET: "test-google-secret",
