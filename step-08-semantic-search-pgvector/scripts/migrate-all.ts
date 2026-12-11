@@ -4,25 +4,21 @@
 // --only <shared|HYPERDRIVE_ENTERPRISE> migrates one target, checks only its host and does not read D1 (for a company not in D1 yet).
 import { spawnSync } from "node:child_process";
 import { join } from "node:path";
+import { queryAuthDb } from "./d1.ts";
 import { checkTarget, parseBindings, parseOnly, planTargets, type Target } from "./targets.ts";
 
 const where = process.argv[2];
 if (where !== "--local" && where !== "--remote") throw new Error("Pass --local (dev: the local D1) or --remote (production: the deployed D1, read only).");
 
 const root = join(import.meta.dirname, "..");
-const wrangler = join(root, "node_modules/wrangler/bin/wrangler.js");
 const only = parseOnly(process.argv.slice(3));
 let targets: Target[];
 if (only) {
   targets = [checkTarget(process.env, only)];
 } else {
-  const listed = spawnSync(
-    process.execPath,
-    [wrangler, "d1", "execute", "AUTH_DB", where, "--json", "--command", "select distinct hyperdrive_binding from tenants where tier = 'enterprise' order by 1"],
-    { cwd: root, encoding: "utf8" },
-  );
+  const listed = queryAuthDb(where, "select distinct hyperdrive_binding from tenants where tier = 'enterprise' order by 1");
   if (listed.status !== 0) throw new Error("Could not read the tenants table from D1.");
-  targets = planTargets(process.env, parseBindings(listed.stdout.slice(listed.stdout.indexOf("["))));
+  targets = planTargets(process.env, parseBindings(listed.stdout));
 }
 
 console.log(`Migrating ${targets.length} database(s), all hosts checked:`);

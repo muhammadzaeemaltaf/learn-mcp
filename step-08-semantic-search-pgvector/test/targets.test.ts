@@ -60,14 +60,14 @@ describe("planTargets", () => {
 });
 
 describe("parseBindings", () => {
-  it("reads wrangler's JSON output", () => {
-    expect(parseBindings('[{"results":[{"hyperdrive_binding":"HYPERDRIVE_ENTERPRISE"}],"success":true}]')).toEqual(["HYPERDRIVE_ENTERPRISE"]);
-    expect(parseBindings('[{"results":[],"success":true}]')).toEqual([]);
+  it("reads cf d1 raw's output", () => {
+    expect(parseBindings('[{"results":{"columns":["hyperdrive_binding"],"rows":[["HYPERDRIVE_ENTERPRISE"]]},"success":true}]')).toEqual(["HYPERDRIVE_ENTERPRISE"]);
+    expect(parseBindings('[{"results":{"columns":["hyperdrive_binding"],"rows":[]},"success":true}]')).toEqual([]);
   });
   it("refuses output it does not understand and bindings that are not dedicated ones", () => {
     expect(() => parseBindings("{}")).toThrow();
-    expect(() => parseBindings('[{"results":[{"hyperdrive_binding":"HYPERDRIVE"}]}]')).toThrow();
-    expect(() => parseBindings('[{"results":[{"hyperdrive_binding":null}]}]')).toThrow();
+    expect(() => parseBindings('[{"results":{"rows":[["HYPERDRIVE"]]}}]')).toThrow();
+    expect(() => parseBindings('[{"results":{"rows":[[null]]}}]')).toThrow();
   });
 });
 

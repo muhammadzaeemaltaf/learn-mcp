@@ -18,7 +18,7 @@ export async function connect(connectionString: string) {
 }
 
 export async function rawCall(token: string, name: string, args: object) {
-  const response = await exports.default.fetch("http://localhost:8787/mcp", {
+  const response = await exports.default!.fetch("http://localhost:8787/mcp", {
     method: "POST",
     headers: {
       Host: "localhost:8787",

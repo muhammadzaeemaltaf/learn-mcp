@@ -2,7 +2,7 @@ import { exports } from "cloudflare:workers";
 
 // One JSON-RPC call to /mcp with a bearer token, the way the other tests make them.
 export function rpc(token: string, method: string, params: object, name?: string) {
-  return exports.default.fetch("http://localhost:8787/mcp", {
+  return exports.default!.fetch("http://localhost:8787/mcp", {
     method: "POST",
     headers: {
       Host: "localhost:8787", // in-memory requests carry no Host, and the handler rejects that

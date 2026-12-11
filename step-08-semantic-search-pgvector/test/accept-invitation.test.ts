@@ -39,9 +39,9 @@ async function setup(n: string, invited: string, opts: { signedInAs?: string; ve
   return { id, org, cookie, user: `guest-${n}` };
 }
 
-const get = (id: string, cookie = "") => exports.default.fetch(`${ORIGIN}/accept-invitation?invitation=${id}`, { headers: { Host: "localhost:8787", Cookie: cookie } });
+const get = (id: string, cookie = "") => exports.default!.fetch(`${ORIGIN}/accept-invitation?invitation=${id}`, { headers: { Host: "localhost:8787", Cookie: cookie } });
 const post = (id: string, cookie: string, { csrf = "tok", origin = ORIGIN, formCsrf }: { csrf?: string; origin?: string; formCsrf?: string } = {}) =>
-  exports.default.fetch(`${ORIGIN}/accept-invitation`, {
+  exports.default!.fetch(`${ORIGIN}/accept-invitation`, {
     method: "POST",
     headers: { Host: "localhost:8787", Origin: origin, Cookie: `${cookie}; __Host-csrf=${csrf}`, "Content-Type": "application/x-www-form-urlencoded" },
     body: new URLSearchParams({ invitation: id, csrf: formCsrf ?? csrf }),

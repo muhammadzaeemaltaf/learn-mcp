@@ -17,7 +17,7 @@ type ToolResult = {
 };
 
 function post(method: string, params: object, name?: string) {
-  return exports.default.fetch("http://localhost:8787/mcp", {
+  return exports.default!.fetch("http://localhost:8787/mcp", {
     method: "POST",
     headers: {
       // In-memory requests carry no Host, and the handler rejects that.

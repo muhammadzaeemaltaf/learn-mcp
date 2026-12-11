@@ -40,14 +40,19 @@ export function planTargets(env: Env, bindings: string[]): Target[] {
   return [SHARED, ...wanted].map((target) => checkTarget(env, target));
 }
 
-/** Reads `wrangler d1 execute --json` output for: select distinct hyperdrive_binding from tenants ... */
-export function parseBindings(json: string): string[] {
-  const parsed: unknown = JSON.parse(json);
-  const results = Array.isArray(parsed) ? (parsed[0] as { results?: unknown })?.results : undefined;
-  if (!Array.isArray(results)) throw new Error("Unexpected output from wrangler d1 execute.");
-  return results.map((row: { hyperdrive_binding?: unknown }) => {
-    if (typeof row.hyperdrive_binding !== "string" || !BINDING.test(row.hyperdrive_binding)) throw new Error("A tenants row has no valid binding.");
-    return row.hyperdrive_binding;
+/** The rows of one `cf d1 raw` statement, each a list of column values. */
+export function parseRows(output: string): unknown[][] {
+  const parsed: unknown = JSON.parse(output.slice(output.indexOf("[")));
+  const rows = Array.isArray(parsed) ? (parsed[0] as { results?: { rows?: unknown } })?.results?.rows : undefined;
+  if (!Array.isArray(rows)) throw new Error("Unexpected output from cf d1 raw.");
+  return rows;
+}
+
+/** Reads the output of: select distinct hyperdrive_binding from tenants ... */
+export function parseBindings(output: string): string[] {
+  return parseRows(output).map(([binding]) => {
+    if (typeof binding !== "string" || !BINDING.test(binding)) throw new Error("A tenants row has no valid binding.");
+    return binding;
   });
 }
 

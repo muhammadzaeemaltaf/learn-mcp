@@ -15,7 +15,7 @@ function browser(ip: string) {
   const visit = async (url: string, form?: Record<string, string>, origin = ORIGIN) => {
     const headers = new Headers({ "cf-connecting-ip": ip, Cookie: [...jar].map(([k, v]) => `${k}=${v}`).join("; ") });
     if (form) headers.set("Origin", origin);
-    const response = await exports.default.fetch(new URL(url, ORIGIN).href, {
+    const response = await exports.default!.fetch(new URL(url, ORIGIN).href, {
       headers,
       redirect: "manual",
       ...(form ? { method: "POST", body: new URLSearchParams(form) } : { headers: (headers.set("Accept", "text/html"), headers) }),
@@ -43,7 +43,7 @@ const location = (response: Response) => {
 };
 
 async function register(name: string, ip = "198.51.100.1") {
-  return exports.default.fetch(`${ORIGIN}/api/auth/oauth2/register`, {
+  return exports.default!.fetch(`${ORIGIN}/api/auth/oauth2/register`, {
     method: "POST",
     headers: { "Content-Type": "application/json", "cf-connecting-ip": ip },
     body: JSON.stringify({ client_name: name, redirect_uris: [REDIRECT], token_endpoint_auth_method: "none" }),
@@ -89,7 +89,7 @@ async function startAuthorization(visit: Browser, clientId: string) {
 }
 
 async function token(body: Record<string, string>) {
-  const response = await exports.default.fetch(`${ORIGIN}/api/auth/oauth2/token`, {
+  const response = await exports.default!.fetch(`${ORIGIN}/api/auth/oauth2/token`, {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded", "cf-connecting-ip": "198.51.100.9" },
     body: new URLSearchParams({ ...body, resource: `${ORIGIN}/mcp` }),
@@ -99,7 +99,7 @@ async function token(body: Record<string, string>) {
 const claims = (jwt: string) => JSON.parse(atob(jwt.split(".")[1].replace(/-/g, "+").replace(/_/g, "/")));
 
 it("publishes the discovery metadata clients need", async () => {
-  const get = async (path: string) => (await exports.default.fetch(ORIGIN + path)).json<Record<string, unknown>>();
+  const get = async (path: string) => (await exports.default!.fetch(ORIGIN + path)).json<Record<string, unknown>>();
   for (const path of ["/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"]) {
     expect(await get(path)).toMatchObject({ resource: `${ORIGIN}/mcp`, authorization_servers: [`${ORIGIN}/api/auth`] });
   }
@@ -159,7 +159,7 @@ it("signs a new user up, creates their company and puts it in the token", async 
   expect([claims(issued.body.access_token).aud].flat()).toContain(`${ORIGIN}/mcp`);
 
   // The real token opens /mcp.
-  const mcp = await exports.default.fetch(`${ORIGIN}/mcp`, {
+  const mcp = await exports.default!.fetch(`${ORIGIN}/mcp`, {
     method: "POST",
     headers: { Host: "localhost:8787", Authorization: `Bearer ${issued.body.access_token}`, "Content-Type": "application/json", Accept: "application/json, text/event-stream", "MCP-Protocol-Version": "2026-07-28", "Mcp-Method": "tools/list" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list", params: { _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28", "io.modelcontextprotocol/clientInfo": { name: "test", version: "1" }, "io.modelcontextprotocol/clientCapabilities": {} } } }),
@@ -276,7 +276,7 @@ it("gives a signed-in admin no way to manage companies, roles, clients or accoun
   ];
   for (const path of closed) {
     for (const method of ["GET", "POST"]) {
-      const response = await exports.default.fetch(`${ORIGIN}/api/auth/${path}`, {
+      const response = await exports.default!.fetch(`${ORIGIN}/api/auth/${path}`, {
         method,
         headers: { Cookie: visit.cookies(), Origin: ORIGIN, "Content-Type": "application/json", "cf-connecting-ip": "198.51.100.62" },
         body: method === "POST" ? JSON.stringify({ email: "b@example.com", role: "owner", organizationId: own!.id, data: { slug: "personal-victim" }, name: "x", redirect_uris: [REDIRECT] }) : undefined,
@@ -287,14 +287,14 @@ it("gives a signed-in admin no way to manage companies, roles, clients or accoun
   expect(await snapshot()).toBe(before);
 
   // Every endpoint the discovery document advertises is still reachable.
-  const metadata = await (await exports.default.fetch(`${ORIGIN}/.well-known/oauth-authorization-server/api/auth`)).json<Record<string, unknown>>();
+  const metadata = await (await exports.default!.fetch(`${ORIGIN}/.well-known/oauth-authorization-server/api/auth`)).json<Record<string, unknown>>();
   for (const [key, url] of Object.entries(metadata)) {
     if (!/(_endpoint|_uri)$/.test(key)) continue;
-    const get = await exports.default.fetch(url as string, { headers: { "cf-connecting-ip": "198.51.100.63" }, redirect: "manual" });
-    const post = await exports.default.fetch(url as string, { method: "POST", headers: { "cf-connecting-ip": "198.51.100.63", "Content-Type": "application/x-www-form-urlencoded" }, body: "", redirect: "manual" });
+    const get = await exports.default!.fetch(url as string, { headers: { "cf-connecting-ip": "198.51.100.63" }, redirect: "manual" });
+    const post = await exports.default!.fetch(url as string, { method: "POST", headers: { "cf-connecting-ip": "198.51.100.63", "Content-Type": "application/x-www-form-urlencoded" }, body: "", redirect: "manual" });
     expect([get.status, post.status].some((status) => status !== 404), key).toBe(true);
   }
-  const error = await exports.default.fetch(`${ORIGIN}/api/auth/error?error=${encodeURIComponent("<script>1</script>")}&error_description=${encodeURIComponent("<script>2</script>")}`);
+  const error = await exports.default!.fetch(`${ORIGIN}/api/auth/error?error=${encodeURIComponent("<script>1</script>")}&error_description=${encodeURIComponent("<script>2</script>")}`);
   expect(await error.text()).not.toMatch(/<script>[12]/);
 });
 
@@ -316,7 +316,7 @@ it("holds the registration limit against bursts and address rotation", async () 
 
 it("accepts only safe, exactly matching redirect URIs, and requires PKCE", async () => {
   const attempt = (uri: string, ip: string) =>
-    exports.default.fetch(`${ORIGIN}/api/auth/oauth2/register`, {
+    exports.default!.fetch(`${ORIGIN}/api/auth/oauth2/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json", "cf-connecting-ip": ip },
       body: JSON.stringify({ client_name: "r", redirect_uris: [uri], token_endpoint_auth_method: "none" }),

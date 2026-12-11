@@ -7,14 +7,14 @@ import { defineConfig } from "vitest/config";
 import { testDatabaseUrl, testEnterpriseDatabaseUrl } from "./test/db/guard";
 
 const NOWHERE = "postgresql://test:test@db.invalid/test"; // db.invalid is a reserved name
-// Wrangler wants a local string for the binding; each project below overrides it.
+// The plugin wants a local string for the binding; each project below overrides it.
 process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE = NOWHERE;
 process.env.CLOUDFLARE_HYPERDRIVE_LOCAL_CONNECTION_STRING_HYPERDRIVE_ENTERPRISE = NOWHERE;
 
 // Runs tests inside workerd, using the same entry point and date as deploy.
 async function workers(hyperdrive: string, extra: Record<string, unknown> = {}, hyperdrives: Record<string, string> = {}) {
   return cloudflareTest({
-    wrangler: { configPath: "./wrangler.jsonc" },
+    config: true,
     miniflare: {
       // The dedicated binding exists too, pointing nowhere until a test gives a company that tier.
       hyperdrives: { HYPERDRIVE: hyperdrive, HYPERDRIVE_ENTERPRISE: NOWHERE, ...hyperdrives },
@@ -30,6 +30,9 @@ async function workers(hyperdrive: string, extra: Record<string, unknown> = {}, 
   });
 }
 
+// Same as vite.config.ts: without this, zod is never initialised for the MCP SDK.
+const resolve = { alias: { "zod/v4": "zod" } };
+
 const sqlDir = join(import.meta.dirname, "db/migrations");
 const salesSql = readdirSync(sqlDir).filter((name) => name.endsWith(".sql")).sort().map((name) => readFileSync(join(sqlDir, name), "utf8"));
 
@@ -44,6 +47,7 @@ async function tools(name: string, include: string[], groupOrder: number, role: 
   connector.username = "stockroom_connector";
   connector.password = password;
   return {
+    resolve,
     plugins: [await workers(role === "owner" ? url.href : connector.href, { SALES_SQL: salesSql, OWNER_URL: url.href, CONNECTOR_PASSWORD: password })],
     // One file at a time: each wipes the branch.
     test: { name, include, deps, testTimeout: 180_000, hookTimeout: 180_000, fileParallelism: false, sequence: { groupOrder } },
@@ -75,6 +79,7 @@ async function tenancy() {
   const shared = direct(testDatabaseUrl());
   const dedicated = enterprise ? direct(enterprise) : new URL(NOWHERE);
   return {
+    resolve,
     plugins: [
       await workers(asConnector(shared), {
         SALES_SQL: salesSql,
@@ -95,7 +100,7 @@ export default defineConfig(async () => ({
   test: {
     projects: [
       // No real database.
-      { plugins: [await workers(NOWHERE)], test: { name: "worker", include: ["test/*.test.ts"], deps } },
+      { resolve, plugins: [await workers(NOWHERE)], test: { name: "worker", include: ["test/*.test.ts"], deps } },
       // Plain Node, against the Neon test branch. A sleeping branch is slow to wake.
       { test: { name: "db", include: ["test/db/*.test.ts"], testTimeout: 60_000, hookTimeout: 60_000, fileParallelism: false } },
       // These run after "db" and one after the other: all of them wipe the test branch.

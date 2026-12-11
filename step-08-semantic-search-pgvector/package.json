@@ -1,13 +1,13 @@
 {
-  "name": "learn-mcp-step-07",
+  "name": "learn-mcp-step-08",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "node --env-file=.dev.vars.hyperdrive --env-file-if-exists=.dev.vars.hyperdrive.enterprise scripts/dev.ts",
     "test": "vitest run",
-    "typecheck": "wrangler types && tsc",
-    "deploy": "wrangler deploy",
+    "typecheck": "cf workers types && tsc",
+    "deploy": "cf deploy",
     "db:migrate": "node --network-family-autoselection-attempt-timeout=3000 --env-file=.dev.vars.migrate scripts/migrate.ts",
     "db:seed": "node --network-family-autoselection-attempt-timeout=3000 --env-file=.dev.vars.migrate scripts/seed.ts",
     "db:connector": "node --network-family-autoselection-attempt-timeout=3000 --env-file=.dev.vars.migrate scripts/connector-password.ts",
@@ -26,12 +26,14 @@
     "zod": "4.6.7"
   },
   "devDependencies": {
-    "@cloudflare/vitest-plugin": "1.10.0",
+    "@cloudflare/vite-plugin": "2.0.3",
+    "@cloudflare/vitest-plugin": "1.11.3",
     "@types/node": "24.19.4",
     "@types/pg": "8.23.1",
+    "cf": "1.1.0",
     "jose": "6.2.18",
     "typescript": "7.0.2",
-    "vitest": "4.1.12",
-    "wrangler": "4.169.0"
+    "vite": "8.4.2",
+    "vitest": "4.1.12"
   }
 }

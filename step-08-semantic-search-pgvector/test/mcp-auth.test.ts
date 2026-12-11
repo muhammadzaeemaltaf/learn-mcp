@@ -9,14 +9,14 @@ beforeAll(async () => ({ token } = await signedInMember()));
 
 const request = (jwt?: string, scheme = "Bearer") =>
   new Request(`${ORIGIN}/mcp`, { method: "POST", headers: jwt ? { Authorization: `${scheme} ${jwt}` } : {} });
-const send = (jwt?: string) => exports.default.fetch(request(jwt));
+const send = (jwt?: string) => exports.default!.fetch(request(jwt));
 
 it("answers a missing token with 401 and where to discover sign-in", async () => {
   const response = await send();
   expect(response.status).toBe(401);
   expect(response.headers.get("www-authenticate")).toContain(`resource_metadata="${ORIGIN}/.well-known/oauth-protected-resource/mcp"`);
   expect(response.headers.get("access-control-expose-headers")).toBe("WWW-Authenticate");
-  const preflight = await exports.default.fetch(`${ORIGIN}/mcp`, { method: "OPTIONS", headers: { Host: "localhost:8787" } });
+  const preflight = await exports.default!.fetch(`${ORIGIN}/mcp`, { method: "OPTIONS", headers: { Host: "localhost:8787" } });
   expect(preflight.status).toBeLessThan(300);
 });
 

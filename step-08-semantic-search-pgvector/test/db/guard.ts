@@ -27,7 +27,7 @@ export function checkTestDatabase(test: Vars, ...others: Vars[]) {
   const url = test.TEST_DATABASE_URL;
   const blocked = (test.BLOCKED_DB_HOSTS ?? "").split(",").filter((host) => host.trim()).map(branchOf);
   if (!url || blocked.length < 2) {
-    throw new Error("Put TEST_DATABASE_URL and BLOCKED_DB_HOSTS (the dev, step-05, step-06, step-07 and dev-step-07 hosts) in .dev.vars.test.");
+    throw new Error("Put TEST_DATABASE_URL and BLOCKED_DB_HOSTS (the dev, step-05, step-06, step-07, dev-step-07, step-08 and dev-step-08 hosts) in .dev.vars.test.");
   }
   // Every database string in the other files is in use (migrate, production, local dev, dedicated), so the tests may not wipe it.
   for (const vars of others) {
@@ -48,7 +48,7 @@ export function testDatabaseUrl() {
     const path = join(import.meta.dirname, "../..", name);
     return existsSync(path) ? parseEnv(readFileSync(path, "utf8")) : {};
   };
-  // .dev.vars.migrate may be pointed at dev-step-07 or step-07, never at test-step-07.
+  // .dev.vars.migrate may be pointed at dev-step-08 or step-08, never at test-step-08.
   return checkTestDatabase(
     read(".dev.vars.test"),
     ...[".dev.vars", ".dev.vars.migrate", ".dev.vars.migrate.prod", ".dev.vars.hyperdrive", ".dev.vars.hyperdrive.prod", ".dev.vars.hyperdrive.enterprise", ".dev.vars.hyperdrive.enterprise.prod"].map(read),

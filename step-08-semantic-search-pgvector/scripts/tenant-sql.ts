@@ -1,4 +1,4 @@
-// Builds the one statement the operator script runs. Every part is checked first, because wrangler takes the SQL as text.
+// Builds the one statement the operator script runs. Every part is checked first, because cf takes the SQL as text.
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const BINDING = /^HYPERDRIVE_[A-Z0-9_]+$/;
 
