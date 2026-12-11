@@ -4,6 +4,7 @@ import { Client } from "pg";
 import { rpc } from "../mcp-call";
 import { signedInMember } from "../token";
 import type { TenantContext } from "../../src/tenant";
+import { TEST_MODEL, testVector } from "../../src/embedding";
 
 export const A = "org-1";
 export const B = "org-2";
@@ -49,10 +50,13 @@ async function rebuild(ownerUrl: string, org: string, marker: string, other: str
       await db.query(`insert into ${table} (org_id, ${columns}) select '${org}', ${columns} from ${table} where org_id = 'demo'`);
     }
     await db.query(`update staging.flat_sales set org_id = '${org}'`);
+    // Every company's text embeds to the same vector, so similarity cannot be what keeps them apart.
+    const vector = `'${JSON.stringify(testVector("return rule"))}'::vector`;
     await db.query(`
       update public.customers set name = '${marker}' || name, city = '${marker}' || city where org_id = '${org}';
       update public.products set name = '${marker}' || name where org_id = '${org}';
       update public.categories set name = '${marker}' || name where org_id = '${org}';
+      update public.products set description_embedding = ${vector}, description_embedding_model = '${TEST_MODEL}' where org_id = '${org}';
       update staging.flat_sales set customer_name = '${marker}' || customer_name, customer_city = '${marker}' || customer_city, product_name = '${marker}' || product_name where org_id = '${org}';
       ${settings}
       -- A decoy of the OTHER company on this database, so only row-level security stands between them.
@@ -63,8 +67,8 @@ async function rebuild(ownerUrl: string, org: string, marker: string, other: str
         ('${org}', '00000000-0000-4000-8000-000000000001', '${marker}returns', 'test'),
         ('${other}', '00000000-0000-4000-8000-000000000001', '${otherMarker}decoy', 'decoy');
       insert into public.policy_passages values
-        ('${org}', '00000000-0000-4000-8000-000000000001', 1, '${marker}rule', array_fill(0.1::real, array[1024])::vector, 'test'),
-        ('${other}', '00000000-0000-4000-8000-000000000001', 1, '${otherMarker}decoy rule', array_fill(0.1::real, array[1024])::vector, 'test');`);
+        ('${org}', '00000000-0000-4000-8000-000000000001', 1, '${marker}return rule', ${vector}, '${TEST_MODEL}'),
+        ('${other}', '00000000-0000-4000-8000-000000000001', 1, '${otherMarker}return rule', ${vector}, '${TEST_MODEL}');`);
   } finally {
     await db.end();
   }

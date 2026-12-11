@@ -54,6 +54,8 @@ describe.each(SIDES)("acting as company %s, every tool shows only its own compan
     ...Object.keys(QUESTIONS).map((question): [string, object] => ["answer_business_question", { question }]),
     ["compare_designs", { question: "revenue_by_city" }],
     ["list_orders", {}],
+    ["search_sales_policy", { question: "return rule" }],
+    ["find_products", { description: "return rule" }],
     ["get_sales_summary", { group_by: "month" }],
     ["get_sales_summary", { group_by: "product" }],
     ["get_sales_summary", { group_by: "customer" }],
@@ -74,6 +76,8 @@ describe.each(SIDES)("acting as company %s, every tool shows only its own compan
   it("is not an empty test: its own marker does appear", async () => {
     const s = sides()[name];
     expect((await run(s.token, "list_orders", {})).body).toContain(s.mine);
+    expect((await run(s.token, "search_sales_policy", { question: "return rule" })).body).toContain(`${s.mine}return rule`);
+    expect((await run(s.token, "find_products", { description: "return rule" })).body).toContain(s.mine);
     expect((await run(s.token, "get_company_settings", {})).body).toContain(s.own);
   });
 });

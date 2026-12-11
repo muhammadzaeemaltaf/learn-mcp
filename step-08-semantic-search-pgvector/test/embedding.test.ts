@@ -34,8 +34,9 @@ describe("checking the model's answer", () => {
 
 describe("the sample policies", () => {
   it("cites the line each rule is on", () => {
-    expect(splitRules("# Title\n\n1. First rule.\nnot a rule\n2. Second rule.\n")).toEqual([{ line: 3, content: "First rule." }, { line: 5, content: "Second rule." }]);
+    expect(splitRules("# Title\r\n\r\n1. First rule.\r\n## Part two\r\n2. Second rule.\r\n")).toEqual([{ line: 3, content: "First rule." }, { line: 5, content: "Second rule." }]);
     expect(() => splitRules("# No rules")).toThrow();
+    expect(() => splitRules("1. A rule that\nwraps.")).toThrow("Line 2 is not a numbered rule");
   });
   it("gives both companies discounts, returns and credit terms, with a lower discount limit at one", () => {
     expect(Object.keys(policies)).toHaveLength(6);

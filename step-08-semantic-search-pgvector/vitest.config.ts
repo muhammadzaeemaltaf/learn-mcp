@@ -108,7 +108,7 @@ export default defineConfig(async () => ({
       { test: { name: "db", include: ["test/db/*.test.ts"], testTimeout: 60_000, hookTimeout: 60_000, fileParallelism: false } },
       // These run after "db" and one after the other: all of them wipe the test branch.
       await tools("matrix", ["test/tools/*.test.ts"], 1, "connector"),
-      await tools("query-check", ["test/tools/sales.test.ts"], 2, "owner"),
+      await tools("query-check", ["test/tools/sales.test.ts", "test/tools/search.test.ts"], 2, "owner"),
       await tenancy(),
     ],
   },

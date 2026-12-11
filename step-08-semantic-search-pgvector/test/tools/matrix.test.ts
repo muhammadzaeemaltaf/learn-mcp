@@ -109,6 +109,8 @@ describe("the tools return company A's real data and nothing of B's", () => {
     ...Object.keys(QUESTIONS).map((question): [string, object, string] => ["answer_business_question", { question }, "rows"]),
     ["compare_designs", { question: "revenue_by_city" }, "differences"],
     ["list_orders", {}, "orders"],
+    ["search_sales_policy", { question: "can unopened items be returned" }, "passages"],
+    ["find_products", { description: "rice" }, "products"],
     ["get_sales_summary", { group_by: "month" }, "rows"],
     ["get_sales_summary", { group_by: "product" }, "rows"],
     ["get_sales_summary", { group_by: "customer" }, "rows"],
