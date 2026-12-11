@@ -7,7 +7,7 @@ import { Client } from "pg";
 import questions from "../evals/retrieval.json" with { type: "json" };
 import { embedTexts } from "../src/embedding.ts";
 import { type Hit, type Question, scoreRetrieval } from "../src/retrieval-eval.ts";
-import { PASSAGES_SQL, THRESHOLD } from "../src/search-sql.ts";
+import { ITERATIVE_SCAN_SQL, PASSAGES_SQL, THRESHOLD } from "../src/search-sql.ts";
 import { readPolicySet, workersAi } from "./policy-sets.ts";
 import { checkTarget, SHARED } from "./targets.ts";
 
@@ -37,6 +37,7 @@ try {
           await db.query("insert into public.policy_passages (org_id, document_id, line, content, embedding, embedding_model) values ($1, $2, $3, $4, $5, $6)", [orgId, rows[0].document_id, line, content, JSON.stringify(embedded.vectors[next++]), model]);
         }
       }
+      await db.query(ITERATIVE_SCAN_SQL);
       for (const question of mine) {
         const { rows } = await db.query<Hit>(PASSAGES_SQL, [orgId, JSON.stringify(embedded.vectors[next++]), model]);
         results.push({ question, top: rows });

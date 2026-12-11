@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { forTenant } from "./db";
 import { embed } from "./embed";
-import { PASSAGES_SQL, THRESHOLD } from "./search-sql";
+import { ITERATIVE_SCAN_SQL, PASSAGES_SQL, THRESHOLD } from "./search-sql";
 import { splitRules } from "./passages";
 import { databaseError, toolError, untrusted } from "./replies";
 import { hasRole, type TenantContext } from "./tenant";
@@ -48,7 +48,10 @@ export function registerSearchTools(server: McpServer, ctx: TenantContext) {
       try {
         // Embedded before the transaction opens, so a slow model call holds no connection.
         const { model, vectors } = await embed([question]);
-        const { rows } = await forTenant(ctx, (db) => db.query<Passage>(PASSAGES_SQL, [ctx.orgId, JSON.stringify(vectors[0]), model]));
+        const { rows } = await forTenant(ctx, async (db) => {
+          await db.query(ITERATIVE_SCAN_SQL);
+          return db.query<Passage>(PASSAGES_SQL, [ctx.orgId, JSON.stringify(vectors[0]), model]);
+        });
         const passages = rows.filter((row) => row.similarity >= THRESHOLD[model]);
         const result = passages.length ? { passages, abstained: false } : { passages, abstained: true, message: rows.length ? NOT_COVERED : NOT_LOADED };
         const text = passages.length
