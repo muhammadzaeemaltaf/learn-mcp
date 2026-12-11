@@ -1,11 +1,9 @@
 // Loads one policy set into one company, and embeds that company's product descriptions.
 //   npm run embed -- <company id> <cedar|brightline> [--target HYPERDRIVE_ENTERPRISE]
 // Needs WORKERS_AI_API_TOKEN and WORKERS_AI_ACCOUNT_ID in .dev.vars.workers-ai (or EMBEDDINGS=test).
-import { readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
 import { Client } from "pg";
-import { embedTexts, MODEL } from "../src/embedding.ts";
-import { splitRules } from "../src/passages.ts";
+import { embedTexts } from "../src/embedding.ts";
+import { readPolicySet, workersAi } from "./policy-sets.ts";
 import { checkTarget, parseTargetArgs } from "./targets.ts";
 
 const { target, rest } = parseTargetArgs(process.argv.slice(2));
@@ -13,24 +11,10 @@ const [orgId = "", set = ""] = rest;
 if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(orgId) || !/^[a-z]+$/.test(set)) {
   throw new Error("Usage: npm run embed -- <company id> <cedar|brightline> [--target HYPERDRIVE_ENTERPRISE]");
 }
-const folder = join(import.meta.dirname, "../policies", set);
-const documents = readdirSync(folder)
-  .filter((file) => file.endsWith(".md"))
-  .map((file) => ({ name: file.slice(0, -3), passages: splitRules(readFileSync(join(folder, file), "utf8")) }));
+const documents = readPolicySet(set);
 
 const useTest = process.env.EMBEDDINGS === "test";
-const { WORKERS_AI_API_TOKEN: token, WORKERS_AI_ACCOUNT_ID: account } = process.env;
-if (!useTest && (!token || !account)) throw new Error("Put WORKERS_AI_API_TOKEN and WORKERS_AI_ACCOUNT_ID in .dev.vars.workers-ai.");
-async function run(batch: string[]) {
-  const response = await fetch(`https://api.cloudflare.com/client/v4/accounts/${account}/ai/run/${MODEL}`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-    body: JSON.stringify({ text: batch }),
-    signal: AbortSignal.timeout(60_000),
-  });
-  if (!response.ok) throw new Error(`Workers AI answered ${response.status}.`);
-  return ((await response.json()) as { result?: unknown }).result;
-}
+const run = workersAi(useTest);
 
 const { url } = checkTarget(process.env, target);
 console.log(`Embedding into ${new URL(url).hostname}`);

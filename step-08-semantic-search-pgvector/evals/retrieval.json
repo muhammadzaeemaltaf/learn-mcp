@@ -1,0 +1,14 @@
+[
+  {"set": "cedar", "question": "How much discount can I give without asking anyone?", "expect": {"document": "discounts", "line": 3}},
+  {"set": "cedar", "question": "What is the biggest discount allowed on any order?", "expect": {"document": "discounts", "line": 5}},
+  {"set": "cedar", "question": "The customer opened the box. Can they send it back?", "expect": {"document": "returns", "line": 4}},
+  {"set": "cedar", "question": "When does a customer have to pay an invoice?", "expect": {"document": "credit-terms", "line": 3}},
+  {"set": "cedar", "question": "Can a first-time buyer pay later?", "expect": {"document": "credit-terms", "line": 4}},
+  {"set": "cedar", "question": "What is the weather like in Paris today?", "expect": "abstain"},
+  {"set": "brightline", "question": "Do I need approval to give 15% off?", "expect": {"document": "discounts", "line": 4}},
+  {"set": "brightline", "question": "Can a new customer get money off their first order?", "expect": {"document": "discounts", "line": 6}},
+  {"set": "brightline", "question": "How long do they have to return something they have not opened?", "expect": {"document": "returns", "line": 3}},
+  {"set": "brightline", "question": "Can frozen food be sent back after delivery?", "expect": {"document": "returns", "line": 5}},
+  {"set": "brightline", "question": "What happens if a customer pays late?", "expect": {"document": "credit-terms", "line": 6}},
+  {"set": "brightline", "question": "Who won the cricket world cup?", "expect": "abstain"}
+]

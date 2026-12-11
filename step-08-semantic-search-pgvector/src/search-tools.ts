@@ -3,7 +3,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { forTenant } from "./db";
 import { embed } from "./embed";
-import { MODEL, TEST_MODEL } from "./embedding";
+import { PASSAGES_SQL, THRESHOLD } from "./search-sql";
 import { splitRules } from "./passages";
 import { databaseError, toolError, untrusted } from "./replies";
 import { hasRole, type TenantContext } from "./tenant";
@@ -11,18 +11,8 @@ import { hasRole, type TenantContext } from "./tenant";
 const annotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 const FAILED = "The search could not run. Wait a moment, then try again.";
 
-// The lowest similarity that counts as an answer. It depends on the model.
-// shortcut: 0.5 is the book's starting point for bge-m3; tune both on the question set (evals/retrieval.json).
-const THRESHOLD: Record<string, number> = { [MODEL]: 0.5, [TEST_MODEL]: 0.3 };
-
 const NOT_COVERED = "Your company's policies do not cover this. Say so plainly, and do not answer from general knowledge.";
 const NOT_LOADED = "No policy documents are loaded for your company, so there is nothing to search. Tell the user an admin needs to add them, and do not answer from general knowledge.";
-
-// org_id is filtered here as well as by row-level security, and only vectors from the same model are compared.
-const PASSAGES_SQL = `select d.name as document, p.line, p.content, (1 - (p.embedding <=> $2::vector))::float8 as similarity
-  from public.policy_passages p join public.policy_documents d on d.org_id = p.org_id and d.document_id = p.document_id
-  where p.org_id = $1 and p.embedding_model = $3
-  order by p.embedding <=> $2::vector, d.name, p.line limit 3`;
 
 const PRODUCTS_SQL = `select p.name, c.name as category, p.price, p.description, (1 - (p.description_embedding <=> $2::vector))::float8 as similarity
   from public.products p join public.categories c on c.org_id = p.org_id and c.category_id = p.category_id
