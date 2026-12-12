@@ -4,7 +4,7 @@ import { z } from "zod";
 import { forTenant } from "./db";
 import type { TenantContext } from "./tenant";
 import { ITEMS_WITH_ORDERS, REVENUE } from "./questions";
-import { databaseError, toolError, untrusted } from "./replies";
+import { databaseError, onScreen, toolError, untrusted } from "./replies";
 import { CHART_WIDGET, ORDERS_WIDGET } from "./widget-tools";
 
 // $1 is always the company from the verified token, as in questions.ts.
@@ -83,7 +83,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
     {
       title: "List orders",
       description:
-        "List your company's orders one page at a time, newest first, with each order's customer, lines and total in PKR. Filter by date range, part of a customer name or part of a product name. To see more, call again with nextCursor and the same filters. For totals use get_sales_summary instead of adding up pages. Where the app supports it, the orders appear as a table with a Next page button.",
+        "Answers 'which orders do we have?': the latest orders, or those of a customer, product or date range. Shows them as a table on screen, which already holds every row and a Next page button, so reply in one or two sentences and do not repeat the rows. Lists your company's orders one page at a time, newest first, with each order's customer, lines and total in PKR. Filter by date range, part of a customer name or part of a product name. To see more, call again with nextCursor and the same filters. For totals, trends or rankings use get_sales_summary instead of adding up pages.",
       inputSchema: z.strictObject({
         ...dates,
         customer: z.string().min(1).max(100).optional().describe("Part of the customer's name, any case."),
@@ -113,7 +113,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
           page: { count: orders.length, total_pkr: orders.reduce((sum, o) => sum + o.total_pkr, 0) },
           ...(rows.length > limit ? { nextCursor: encodeCursor(orders[orders.length - 1]) } : {}),
         };
-        const text = `${orders.length} order(s) on this page, PKR ${result.page.total_pkr}.${result.nextCursor ? " More pages exist." : ""}`;
+        const text = `${orders.length} order(s) on this page, PKR ${result.page.total_pkr}.${result.nextCursor ? " More pages exist." : ""} ${onScreen("table")}`;
         return { content: [{ type: "text", text: untrusted(text, result, "names") }], structuredContent: result };
       } catch (error) {
         return databaseError("list_orders", error);
@@ -127,7 +127,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
     {
       title: "Summarize sales",
       description:
-        "Total your company's sales in PKR by month, product or customer, optionally within a date range. Returns up to 50 rows (months newest first, otherwise highest revenue first) and the total of the whole range. For individual orders use list_orders. Where the app supports it, the totals appear as a chart.",
+        "Answers 'how much did we sell?': totals, trends and best sellers or buyers. Shows a chart on screen, which already holds every row and value, so reply in one or two sentences and do not draw your own chart, table or cards. Totals your company's sales in PKR by month, product or customer, optionally within a date range. Returns up to 50 rows (months newest first, otherwise highest revenue first) and the total of the whole range. For individual orders use list_orders.",
       inputSchema: z.strictObject({ group_by: z.enum(["month", "product", "customer"]).describe("What each row totals."), ...dates }),
       outputSchema: z.object({
         group_by: z.string(),
@@ -147,7 +147,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
           total_pkr: rows[0]?.total_pkr ?? 0,
           capped: rows.length === 50,
         };
-        const text = `Sales by ${group_by}: ${rows.length} row(s), PKR ${result.total_pkr} in total.`;
+        const text = `Sales by ${group_by}: ${rows.length} row(s), PKR ${result.total_pkr} in total. ${onScreen("chart")}`;
         return { content: [{ type: "text", text: untrusted(text, result, "names") }], structuredContent: result };
       } catch (error) {
         return databaseError("get_sales_summary", error);
@@ -160,7 +160,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
     {
       title: "Create an order",
       description:
-        "Record a new order for one of your company's existing customers, dated today (UTC), at each product's current price. This writes data: confirm the customer, products and quantities with the user first. Calling it twice creates two orders, so after an unclear failure check list_orders before retrying. Cannot add customers or products, or change or delete an order.",
+        "Record a new order for one of your company's existing customers, dated today (UTC), at each product's current price. Use it only when the user has already given the customer, products and quantities; otherwise call open_order_form instead of asking for them in chat. This writes data: confirm the customer, products and quantities with the user first. Calling it twice creates two orders, so after an unclear failure check list_orders before retrying. Cannot add customers or products, or change or delete an order.",
       inputSchema: z.strictObject({
         customer_email: z.email().max(254).describe("The customer's email, exactly as list_orders shows it."),
         items: z

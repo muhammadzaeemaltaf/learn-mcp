@@ -5,7 +5,7 @@ import { env } from "cloudflare:workers";
 import { z } from "zod";
 import html from "../widgets/dist/widget.html?raw";
 import { forTenant } from "./db";
-import { databaseError, untrusted } from "./replies";
+import { databaseError, onScreen, untrusted } from "./replies";
 import type { TenantContext } from "./tenant";
 
 export const ORDERS_WIDGET = "ui://stockroom/orders.html";
@@ -35,7 +35,7 @@ export function registerWidgets(server: McpServer, ctx: TenantContext) {
     {
       title: "Open the order form",
       description:
-        "Show a form where the user picks a customer, products and quantities and places a new order themselves. Use it when the user wants to order but has not given those details; if they have, use create_order. It writes nothing. It returns your company's name, customers and products with prices.",
+        "Answers 'I want to place an order': the way to start any new order. Call it straight away instead of asking in chat for the customer, products or quantities. Shows a form on screen where the user picks them, reviews and places the order, so reply in one or two sentences and do not list the customers or products. Only if the user has already given all three, use create_order. It writes nothing. It returns your company's name, customers and products with prices.",
       inputSchema: z.strictObject({}),
       outputSchema: z.object({
         company: z.string(),
@@ -59,7 +59,7 @@ export function registerWidgets(server: McpServer, ctx: TenantContext) {
           products: products.slice(0, CHOICES),
           capped: customers.length > CHOICES || products.length > CHOICES,
         };
-        const text = `Order form ready: ${result.customers.length} customer(s) and ${result.products.length} product(s). No order has been created.`;
+        const text = `Order form ready: ${result.customers.length} customer(s) and ${result.products.length} product(s). No order has been created. Do not ask for the order details in chat. ${onScreen("form")}`;
         return { content: [{ type: "text", text: untrusted(text, result, "names") }], structuredContent: result };
       } catch (error) {
         return databaseError("open_order_form", error);
