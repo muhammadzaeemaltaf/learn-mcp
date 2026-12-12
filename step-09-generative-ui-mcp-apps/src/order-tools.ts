@@ -1,9 +1,11 @@
+import { registerAppTool } from "@modelcontextprotocol/ext-apps/server";
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { forTenant } from "./db";
 import type { TenantContext } from "./tenant";
 import { ITEMS_WITH_ORDERS, REVENUE } from "./questions";
 import { databaseError, toolError, untrusted } from "./replies";
+import { ORDERS_WIDGET } from "./widget-tools";
 
 // $1 is always the company from the verified token, as in questions.ts.
 const CUSTOMER_JOIN = "join public.customers c on c.org_id = o.org_id and c.customer_id = o.customer_id";
@@ -75,17 +77,18 @@ const readOnly = { readOnlyHint: true, destructiveHint: false, openWorldHint: fa
 /** orgId comes from the verified token. No tool here takes a company or a user as input. */
 export function registerOrderTools(server: McpServer, ctx: TenantContext) {
   const { orgId } = ctx;
-  server.registerTool(
+  registerAppTool(
+    server,
     "list_orders",
     {
       title: "List orders",
       description:
-        "List your company's orders one page at a time, newest first, with each order's customer, lines and total in PKR. Filter by date range, part of a customer name or part of a product name. To see more, call again with nextCursor and the same filters. For totals use get_sales_summary instead of adding up pages.",
+        "List your company's orders one page at a time, newest first, with each order's customer, lines and total in PKR. Filter by date range, part of a customer name or part of a product name. To see more, call again with nextCursor and the same filters. For totals use get_sales_summary instead of adding up pages. Where the app supports it, the orders appear as a table with a Next page button.",
       inputSchema: z.strictObject({
         ...dates,
         customer: z.string().min(1).max(100).optional().describe("Part of the customer's name, any case."),
         product: z.string().min(1).max(100).optional().describe("Part of a product name, any case. Matching orders are shown with all their lines."),
-        limit: z.number().int().min(1).max(50).default(20).describe("Maximum orders per page."),
+        limit: z.number().int().min(1).max(50).default(25).describe("Maximum orders per page."),
         cursor: z.string().max(100).optional().describe("nextCursor from the previous page. Omit for the first page."),
       }),
       outputSchema: z.object({
@@ -94,6 +97,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
         nextCursor: z.string().optional(),
       }),
       annotations: readOnly,
+      _meta: { ui: { resourceUri: ORDERS_WIDGET } },
     },
     async ({ from, to, customer, product, limit, cursor }) => {
       const after = cursor === undefined ? undefined : decodeCursor(cursor);

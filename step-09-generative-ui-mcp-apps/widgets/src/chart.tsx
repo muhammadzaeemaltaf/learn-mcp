@@ -1,8 +1,10 @@
+import { Screen, useWidget } from "./use-widget";
+
 export function Chart() {
+  const { error } = useWidget();
   return (
-    <main>
-      <h1>Sales summary</h1>
+    <Screen title="Sales summary" error={error}>
       <p>No data yet.</p>
-    </main>
+    </Screen>
   );
 }

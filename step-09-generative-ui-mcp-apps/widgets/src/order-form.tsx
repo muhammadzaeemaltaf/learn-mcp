@@ -1,8 +1,10 @@
+import { Screen, useWidget } from "./use-widget";
+
 export function OrderForm() {
+  const { error } = useWidget();
   return (
-    <main>
-      <h1>New order</h1>
+    <Screen title="New order" error={error}>
       <p>No data yet.</p>
-    </main>
+    </Screen>
   );
 }

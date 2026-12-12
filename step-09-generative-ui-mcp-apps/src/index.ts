@@ -11,6 +11,7 @@ import { registerCompanyTools } from "./company-tools";
 import { registerOrderTools } from "./order-tools";
 import { registerSalesTools } from "./sales-tools";
 import { registerSearchTools } from "./search-tools";
+import { registerWidgets } from "./widget-tools";
 
 // Runs on every request, so no two requests ever share a server.
 function createServer({ authInfo }: McpRequestContext) {
@@ -20,13 +21,14 @@ function createServer({ authInfo }: McpRequestContext) {
 
   const server = new McpServer(
     { name: "stockroom-sales", version: "0.7.0" },
-    { capabilities: { tools: { listChanged: false } } },
+    { capabilities: { tools: { listChanged: false }, resources: { listChanged: false } } },
   );
 
   registerSalesTools(server, identity);
   registerOrderTools(server, identity);
   registerCompanyTools(server, identity);
   registerSearchTools(server, identity);
+  registerWidgets(server);
 
   server.registerTool(
     "list_company_members",

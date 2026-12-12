@@ -103,9 +103,14 @@ describe.each(SIDES)("company %s guesses the other company's order IDs", (name) 
 });
 
 describe.each(SIDES)("company %s guesses resources, notes and prompts", (name) => {
-  // This server has no resources, notes or prompts. Guessing one must still never return the other company's data.
-  it.each(["resources/list", "prompts/list"])("%s does not exist", async (method) => {
-    expect((await rpc(sides()[name].token, method, {})).status).toBe(404);
+  // The only resource is the widget's HTML, the same for everyone. There are no notes or prompts.
+  // Guessing one must still never return the other company's data.
+  it("resources/list names only the widget", async () => {
+    const body = await (await rpc(sides()[name].token, "resources/list", {})).json<{ result: { resources: { uri: string }[] } }>();
+    expect(body.result.resources.map((r) => r.uri)).toEqual(["ui://stockroom/orders.html"]);
+  });
+  it("prompts/list does not exist", async () => {
+    expect((await rpc(sides()[name].token, "prompts/list", {})).status).toBe(404);
   });
   it.each(["notes://org-2/1", "notes://org-1/1", "ui://widget/orders", "stockroom://org/org-2/settings", "file:///org-2/notes.txt"])("resources/read %s returns nothing", async (uri) => {
     const s = sides()[name];
