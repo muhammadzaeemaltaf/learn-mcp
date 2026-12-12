@@ -1,6 +1,5 @@
-import type { App } from "@modelcontextprotocol/ext-apps";
 import { useState } from "react";
-import { Screen, useWidget } from "./use-widget";
+import { pkr, Screen, textOf, useWidget, type ToolResult } from "./use-widget";
 
 // The shape list_orders returns in structuredContent.
 type Order = {
@@ -12,10 +11,7 @@ type Order = {
   items: { product: string; quantity: number; unit_price_pkr: number }[];
 };
 type Page = { orders: Order[]; page: { count: number; total_pkr: number }; nextCursor?: string };
-type ToolResult = Awaited<ReturnType<App["callServerTool"]>>;
-
-const pkr = (amount: number) => `PKR ${amount.toLocaleString("en-US")}`;
-const errorText = (result: ToolResult) => result.content?.find((c) => c.type === "text")?.text ?? "The orders could not be loaded.";
+const errorText = (result: ToolResult) => textOf(result) ?? "The orders could not be loaded.";
 
 export function Orders() {
   const [args, setArgs] = useState<Record<string, unknown>>({});

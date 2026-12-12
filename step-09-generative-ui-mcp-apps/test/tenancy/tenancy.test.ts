@@ -54,6 +54,7 @@ describe.each(SIDES)("acting as company %s, every tool shows only its own compan
     ...Object.keys(QUESTIONS).map((question): [string, object] => ["answer_business_question", { question }]),
     ["compare_designs", { question: "revenue_by_city" }],
     ["list_orders", {}],
+    ["open_order_form", {}],
     ["search_sales_policy", { question: "return rule" }],
     ["find_products", { description: "return rule" }],
     ["get_sales_summary", { group_by: "month" }],
@@ -107,7 +108,7 @@ describe.each(SIDES)("company %s guesses resources, notes and prompts", (name) =
   // Guessing one must still never return the other company's data.
   it("resources/list names only the widget", async () => {
     const body = await (await rpc(sides()[name].token, "resources/list", {})).json<{ result: { resources: { uri: string }[] } }>();
-    expect(body.result.resources.map((r) => r.uri)).toEqual(["ui://stockroom/orders.html"]);
+    expect(body.result.resources.map((r) => r.uri)).toEqual(["ui://stockroom/orders.html", "ui://stockroom/chart.html", "ui://stockroom/order-form.html"]);
   });
   it("prompts/list does not exist", async () => {
     expect((await rpc(sides()[name].token, "prompts/list", {})).status).toBe(404);
@@ -116,7 +117,9 @@ describe.each(SIDES)("company %s guesses resources, notes and prompts", (name) =
     const s = sides()[name];
     const response = await rpc(s.token, "resources/read", { uri }, uri);
     const body = await response.text();
-    expect(response.status).toBeGreaterThanOrEqual(400);
+    // An error and no result: the status is 200 now that the server has resources.
+    expect(JSON.parse(body).error).toBeDefined();
+    expect(JSON.parse(body).result).toBeUndefined();
     expect(body).not.toContain(s.theirs);
     expect(body).not.toContain(s.secret);
   });

@@ -5,7 +5,7 @@ import { forTenant } from "./db";
 import type { TenantContext } from "./tenant";
 import { ITEMS_WITH_ORDERS, REVENUE } from "./questions";
 import { databaseError, toolError, untrusted } from "./replies";
-import { ORDERS_WIDGET } from "./widget-tools";
+import { CHART_WIDGET, ORDERS_WIDGET } from "./widget-tools";
 
 // $1 is always the company from the verified token, as in questions.ts.
 const CUSTOMER_JOIN = "join public.customers c on c.org_id = o.org_id and c.customer_id = o.customer_id";
@@ -121,12 +121,13 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
     },
   );
 
-  server.registerTool(
+  registerAppTool(
+    server,
     "get_sales_summary",
     {
       title: "Summarize sales",
       description:
-        "Total your company's sales in PKR by month, product or customer, optionally within a date range. Returns up to 50 rows (months newest first, otherwise highest revenue first) and the total of the whole range. For individual orders use list_orders.",
+        "Total your company's sales in PKR by month, product or customer, optionally within a date range. Returns up to 50 rows (months newest first, otherwise highest revenue first) and the total of the whole range. For individual orders use list_orders. Where the app supports it, the totals appear as a chart.",
       inputSchema: z.strictObject({ group_by: z.enum(["month", "product", "customer"]).describe("What each row totals."), ...dates }),
       outputSchema: z.object({
         group_by: z.string(),
@@ -135,6 +136,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
         capped: z.boolean(),
       }),
       annotations: readOnly,
+      _meta: { ui: { resourceUri: CHART_WIDGET } },
     },
     async ({ group_by, from, to }) => {
       try {

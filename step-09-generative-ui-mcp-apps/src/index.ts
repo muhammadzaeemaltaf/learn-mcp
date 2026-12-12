@@ -28,7 +28,7 @@ function createServer({ authInfo }: McpRequestContext) {
   registerOrderTools(server, identity);
   registerCompanyTools(server, identity);
   registerSearchTools(server, identity);
-  registerWidgets(server);
+  registerWidgets(server, identity);
 
   server.registerTool(
     "list_company_members",

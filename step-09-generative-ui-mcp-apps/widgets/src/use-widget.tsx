@@ -15,6 +15,10 @@ export function useWidget(onAppCreated?: (app: App) => void) {
   return state;
 }
 
+export type ToolResult = Awaited<ReturnType<App["callServerTool"]>>;
+export const pkr = (amount: number) => `PKR ${amount.toLocaleString("en-US")}`;
+export const textOf = (result: ToolResult) => result.content?.find((c) => c.type === "text")?.text;
+
 export function Screen({ title, error, children }: { title: string; error: Error | null; children: ReactNode }) {
   if (error) return <p role="alert">This screen could not connect to the app. The text reply has the same information.</p>;
   return (

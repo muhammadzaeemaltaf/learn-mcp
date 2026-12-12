@@ -56,3 +56,34 @@ button[aria-disabled="true"] {
   outline: 2px solid var(--color-ring-primary, light-dark(#1a5fb4, #8ab4f8));
   outline-offset: 2px;
 }
+button[aria-pressed="true"] {
+  border-width: 2px;
+  font-weight: 600;
+}
+.bars {
+  width: 35%;
+}
+.bar {
+  height: 0.9em;
+  background: var(--color-text-secondary, light-dark(#555, #b4b4b4));
+}
+label {
+  display: block;
+  margin: 8px 0;
+}
+select,
+input {
+  display: block;
+  max-width: 100%;
+  margin-top: 4px;
+  padding: 6px;
+  font: inherit;
+  color: inherit;
+  background: var(--color-background-primary, light-dark(#fff, #1f1f1f));
+  border: 1px solid var(--color-border-primary, light-dark(#bbb, #555));
+  border-radius: var(--border-radius-md, 6px);
+}
+fieldset {
+  margin: 8px 0;
+  border: 1px solid var(--color-border-primary, light-dark(#d9d9d9, #444));
+}

@@ -16,7 +16,7 @@ export async function signedInMember(role = "admin") {
     env.AUTH_DB.prepare("insert into member (id, organizationId, userId, role, createdAt) values ('member-1', 'org-1', 'user-1', ?, ?)").bind(role, now),
   ]);
   type Overrides = { claims?: Record<string, unknown>; issuer?: string; audience?: string; expires?: string; typ?: string; key?: CryptoKey; sub?: string };
-  const token = ({ claims, issuer = `${ORIGIN}/api/auth`, audience = `${ORIGIN}/mcp`, expires = "5m", typ = "at+jwt", key = privateKey, sub = "user-1" }: Overrides = {}) =>
+  const token = ({ claims, issuer = `${ORIGIN}/api/auth`, audience = `${ORIGIN}/mcp`, expires = "1h", typ = "at+jwt", key = privateKey, sub = "user-1" }: Overrides = {}) =>
     new SignJWT({ org_id: "org-1", azp: "client-1", scope: "openid", ...claims })
       .setProtectedHeader({ alg: "EdDSA", kid: "test-key", typ })
       .setSubject(sub)
