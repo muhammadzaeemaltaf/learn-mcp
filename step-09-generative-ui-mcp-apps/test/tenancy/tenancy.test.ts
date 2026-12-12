@@ -93,6 +93,14 @@ describe.each(SIDES)("company %s guesses the other company's order IDs", (name) 
       expect(reply.body).not.toContain(s.theirs);
     }
   });
+  it("opening the order form writes no order", async () => {
+    const s = sides()[name];
+    const orders = () => count(s.owner, "select count(*)::int as n from public.orders where org_id = $1", s.org);
+    const before = await orders();
+    const reply = await run(s.token, "open_order_form", {});
+    expect(reply.isError, reply.text).toBe(false);
+    expect(await orders()).toBe(before);
+  });
   it("create_order with the other's customer and products writes nothing on either database", async () => {
     const s = sides()[name];
     const { rows } = await s.otherOwner.query("select c.email, p.name from public.customers c, public.products p where c.org_id = $1 and p.org_id = $1 limit 1", [s.other]);

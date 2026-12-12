@@ -46,7 +46,7 @@ export function registerSalesTools(server: McpServer, ctx: TenantContext) {
     "answer_business_question",
     {
       title: "Answer a sales question",
-      description: `Answer one of ten fixed questions about your company's sales, in PKR. Use for revenue, orders, products, categories, customers and cities. ${questionList} Takes no date range or filter: for a date range use get_sales_summary, and for individual orders use list_orders. Not for table structure (describe_schema) or for spreadsheet problems (compare_designs).`,
+      description: `Answer one of ten fixed questions about your company's sales, in PKR. Use for revenue, orders, products, categories, customers and cities. ${questionList} It shows no screen: for top customers, top products or sales by month, use get_sales_summary instead, which shows a chart. Takes no date range or filter: for a date range use get_sales_summary, and for individual orders use list_orders. Not for table structure (describe_schema) or for spreadsheet problems (compare_designs).`,
       inputSchema: z.strictObject({ question: z.enum(names(QUESTIONS)).describe("Which of the listed questions to run.") }),
       outputSchema: z.object({
         question: z.string(),
