@@ -1,0 +1,14 @@
+:root {
+  color-scheme: light dark;
+}
+body {
+  margin: 0;
+  padding: 12px;
+  font-family: var(--font-sans, system-ui, sans-serif);
+  color: var(--color-text-primary, light-dark(#1a1a1a, #ececec));
+  background: var(--color-background-primary, transparent);
+}
+h1 {
+  font-size: 1rem;
+  margin: 0 0 8px;
+}
