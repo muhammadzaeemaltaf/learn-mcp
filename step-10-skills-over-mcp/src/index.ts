@@ -11,6 +11,7 @@ import { registerCompanyTools } from "./company-tools";
 import { registerOrderTools } from "./order-tools";
 import { registerSalesTools } from "./sales-tools";
 import { registerSearchTools } from "./search-tools";
+import { registerSkills } from "./skills";
 import { registerWidgets } from "./widget-tools";
 
 // Runs on every request, so no two requests ever share a server.
@@ -20,7 +21,7 @@ function createServer({ authInfo }: McpRequestContext) {
   if (!identity) throw new Error("Refusing to serve a request with no verified identity.");
 
   const server = new McpServer(
-    { name: "stockroom-sales", version: "0.7.0" },
+    { name: "stockroom-sales", version: "0.8.0" },
     { capabilities: { tools: { listChanged: false }, resources: { listChanged: false } } },
   );
 
@@ -29,6 +30,7 @@ function createServer({ authInfo }: McpRequestContext) {
   registerCompanyTools(server, identity);
   registerSearchTools(server, identity);
   registerWidgets(server, identity);
+  registerSkills(server, identity);
 
   server.registerTool(
     "list_company_members",

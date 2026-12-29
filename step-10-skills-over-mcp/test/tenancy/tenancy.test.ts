@@ -13,6 +13,10 @@ import { A, B, bindings, ctxA, ctxB, run, twoTiers } from "./setup";
 let w: Awaited<ReturnType<typeof twoTiers>>;
 beforeAll(async () => {
   w = await twoTiers();
+  // Each database gets its own company's playbook and a decoy of the other's, so an empty answer cannot pass.
+  for (const db of [w.ownerShared, w.ownerEnterprise]) {
+    await db.query("insert into public.company_playbook (org_id, monthly_sales_target, product_terms, signoff_steps, updated_by) values ($1, 1, '{}', '{}', 'test'), ($2, 1, '{}', '{}', 'test')", [A, B]);
+  }
 }, 240_000);
 afterAll(async () => {
   await w?.ownerShared.end();
@@ -26,7 +30,7 @@ const sides = () => ({
 });
 const SIDES = ["A", "B"] as const;
 const TABLES = [
-  "public.categories", "public.company_settings", "public.customers", "public.order_items", "public.orders", "public.policy_documents", "public.policy_passages", "public.products",
+  "public.categories", "public.company_playbook", "public.company_settings", "public.customers", "public.order_items", "public.orders", "public.policy_documents", "public.policy_passages", "public.products",
   "staging.flat_sales", "staging.lines_2nf", "staging.orders_2nf", "staging.sales_1nf",
 ];
 const count = async (db: Client, sql: string, ...params: unknown[]) => (await db.query(sql, params)).rows[0].n as number;
@@ -192,7 +196,7 @@ describe.each(SIDES)("company %s runs a query with its WHERE clause removed, thr
   });
   it("the tables that do answer include every business table, so the test is not vacuous", async () => {
     const s = sides()[name];
-    for (const table of ["public.orders", "public.order_items", "public.customers", "public.products", "public.categories", "public.company_settings"]) {
+    for (const table of ["public.orders", "public.order_items", "public.customers", "public.products", "public.categories", "public.company_settings", "public.company_playbook"]) {
       const { rows } = await forTenant(s.ctx, (db) => db.query(`select distinct org_id from ${table}`));
       expect(rows.map((r) => r.org_id), table).toEqual([s.org]);
     }
