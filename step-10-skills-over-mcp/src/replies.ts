@@ -17,4 +17,4 @@ export function databaseError(tool: string, error: unknown, text = "The sales da
 
 // Stops the model redrawing a widget's data. Conditional: without a screen, the user still needs the answer.
 export const onScreen = (screen: string) =>
-  `If the ${screen} is on screen, reply in one or two sentences and do not repeat its contents; if no screen is shown, answer from the data below.`;
+  `If the ${screen} is on screen, do not repeat its contents: reply in one or two sentences, unless the user asked for an analysis or a review; if no screen is shown, answer from the data below.`;

@@ -83,7 +83,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
     {
       title: "List orders",
       description:
-        "Answers 'which orders do we have?': the latest orders, or those of a customer, product or date range. Shows them as a table on screen, which already holds every row and a Next page button, so reply in one or two sentences and do not repeat the rows. Lists your company's orders one page at a time, newest first, with each order's customer, lines and total in PKR. Filter by date range, part of a customer name or part of a product name. To see more, call again with nextCursor and the same filters. For totals, trends or rankings use get_sales_summary instead of adding up pages.",
+        "Answers 'which orders do we have?': the latest orders, or those of a customer, product or date range. Shows them as a table on screen, which already holds every row and a Next page button, so do not repeat the rows; reply in one or two sentences unless the user asked for an analysis or a review. Lists your company's orders one page at a time, newest first, with each order's customer, lines and total in PKR. Filter by date range, part of a customer name or part of a product name. To see more, call again with nextCursor and the same filters. For totals, trends or rankings use get_sales_summary instead of adding up pages.",
       inputSchema: z.strictObject({
         ...dates,
         customer: z.string().min(1).max(100).optional().describe("Part of the customer's name, any case."),
@@ -127,7 +127,7 @@ export function registerOrderTools(server: McpServer, ctx: TenantContext) {
     {
       title: "Summarize sales",
       description:
-        "Answers 'how much did we sell?': totals, trends and best sellers or buyers. Shows a chart on screen, which already holds every row and value, so reply in one or two sentences and do not draw your own chart, table or cards. Totals your company's sales in PKR by month, product or customer, optionally within a date range. Returns up to 50 rows (months newest first, otherwise highest revenue first) and the total of the whole range. For individual orders use list_orders.",
+        "Answers 'how much did we sell?': totals, trends and best sellers or buyers. Shows a chart on screen, which already holds every row and value, so do not draw your own chart, table or cards; reply in one or two sentences unless the user asked for an analysis or a review. Totals your company's sales in PKR by month, product or customer, optionally within a date range. Returns up to 50 rows (months newest first, otherwise highest revenue first) and the total of the whole range. For individual orders use list_orders.",
       inputSchema: z.strictObject({ group_by: z.enum(["month", "product", "customer"]).describe("What each row totals."), ...dates }),
       outputSchema: z.object({
         group_by: z.string(),
