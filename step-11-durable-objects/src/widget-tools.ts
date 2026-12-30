@@ -35,7 +35,7 @@ export function registerWidgets(server: McpServer, ctx: TenantContext) {
     {
       title: "Open the order form",
       description:
-        "Answers 'I want to place an order': the way to start any new order. Call it straight away instead of asking in chat for the customer, products or quantities. Shows a form on screen where the user picks them, reviews and places the order, so reply in one or two sentences and do not list the customers or products. Only if the user has already given all three, use create_order. It writes nothing. It returns your company's name, customers and products with prices.",
+        "Answers 'I want to place an order': the way to start any new order. Call it straight away instead of asking in chat for the customer, products or quantities. Shows a form on screen where the user picks them, reviews and places the order, so reply in one or two sentences and do not list the customers or products. Only if the user has already given all three, use create_order. If they are building the order over several messages or ask for a draft, use add_to_draft instead. It writes nothing. It returns your company's name, customers and products with prices.",
       inputSchema: z.strictObject({}),
       outputSchema: z.object({
         company: z.string(),

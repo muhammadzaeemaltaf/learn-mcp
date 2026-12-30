@@ -58,6 +58,7 @@ describe.each(SIDES)("acting as company %s, every tool shows only its own compan
     ...Object.keys(QUESTIONS).map((question): [string, object] => ["answer_business_question", { question }]),
     ["compare_designs", { question: "revenue_by_city" }],
     ["list_orders", {}],
+    ["view_draft", {}],
     ["open_order_form", {}],
     ["search_sales_policy", { question: "return rule" }],
     ["find_products", { description: "return rule" }],

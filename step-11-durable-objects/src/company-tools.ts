@@ -10,6 +10,7 @@ import { removalBlocked } from "./members";
 import { databaseError, toolError, untrusted } from "./replies";
 import { cachedSettings, clearSettings, loadSettings, saveSettings, Settings, SettingsChange } from "./settings";
 import { hasRole, type TenantContext } from "./tenant";
+import { rateLimited } from "./user-state";
 
 const adminOnly = (what: string) =>
   toolError(`403 Forbidden: only company admins can ${what}, and your role does not allow it. Ask an admin of your company.`);
@@ -78,6 +79,8 @@ export function registerCompanyTools(server: McpServer, ctx: TenantContext) {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async (change) => {
+      const limited = await rateLimited(ctx, "update_company_settings");
+      if (limited) return limited;
       if (!hasRole(ctx, "admin", "owner")) return adminOnly("change settings");
       if (Object.keys(change).length === 0) return toolError("Give at least one setting to change: currency, fiscal_year_start_month or sales_threshold.");
       try {
@@ -106,6 +109,8 @@ export function registerCompanyTools(server: McpServer, ctx: TenantContext) {
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ email, role }) => {
+      const limited = await rateLimited(ctx, "invite_member");
+      if (limited) return limited;
       if (!hasRole(ctx, "admin", "owner")) return adminOnly("invite members");
       const address = email.trim().toLowerCase();
       try {
@@ -139,6 +144,8 @@ export function registerCompanyTools(server: McpServer, ctx: TenantContext) {
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     async ({ email }) => {
+      const limited = await rateLimited(ctx, "remove_member");
+      if (limited) return limited;
       if (!hasRole(ctx, "admin", "owner")) return adminOnly("remove members");
       const address = email.trim().toLowerCase();
       try {

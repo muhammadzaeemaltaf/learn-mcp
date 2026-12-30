@@ -1,4 +1,4 @@
-import { bindings, defineConfig } from "cf/config";
+import { bindings, defineConfig, exports } from "cf/config";
 
 export default defineConfig(({ mode }) => ({
 	worker: {
@@ -8,6 +8,10 @@ export default defineConfig(({ mode }) => ({
 		workersDev: true,
 		// Preview URLs keep old versions reachable, with these databases.
 		previewUrls: false,
+		// The classes this Worker provides. Durable Objects on the Free plan must use SQLite storage.
+		exports: {
+			UserState: exports.durableObject({ storage: "sqlite" }),
+		},
 		env: {
 			// The public origin: the OAuth issuer and token audience are built from it.
 			// The dev server (mode "development") uses localhost; .dev.vars cannot override a text binding.
@@ -26,6 +30,8 @@ export default defineConfig(({ mode }) => ({
 			HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({ id: "f1aca554130f4dedb36cb5c0b6623f90" }),
 			// Workers AI, for bge-m3 embeddings. Local dev calls the real model, so it needs a cf login.
 			AI: bindings.ai(),
+			// One object per person, named org:<orgId>:user:<userId>.
+			USER_STATE: bindings.durableObject({ worker: "learn-mcp-step-11", exportName: "UserState" }),
 			// Company settings, cached for a minute under org:<orgId>:settings.
 			SETTINGS_KV: bindings.kv({ id: "ebf2ab7f83884794a331a8a582fc6805" }),
 		},

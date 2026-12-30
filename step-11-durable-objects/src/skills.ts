@@ -7,6 +7,7 @@ import monthlySalesReview from "../skills/monthly-sales-review/SKILL.md?raw";
 import { loadPlaybook, Playbook, renderPlaybook, savePlaybook } from "./playbook";
 import { databaseError, toolError, untrusted } from "./replies";
 import { hasRole, type TenantContext } from "./tenant";
+import { rateLimited } from "./user-state";
 
 const SHARED = "monthly-sales-review";
 const COMPANY = "company-playbook";
@@ -52,6 +53,8 @@ export function registerSkills(server: McpServer, ctx: TenantContext) {
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     async (change) => {
+      const limited = await rateLimited(ctx, "update_company_playbook");
+      if (limited) return limited;
       if (!hasRole(ctx, "admin", "owner")) return toolError("403 Forbidden: only company admins can change the playbook, and your role does not allow it. Ask an admin of your company.");
       if (Object.keys(change).length === 0) return toolError("Give at least one field to change: monthly_sales_target, product_terms or signoff_steps.");
       try {

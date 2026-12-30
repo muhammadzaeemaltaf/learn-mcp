@@ -8,11 +8,15 @@ import { hasRole } from "./tenant";
 import { handlePage, PAGE_PATHS } from "./pages";
 import { toolError, untrusted } from "./replies";
 import { registerCompanyTools } from "./company-tools";
+import { registerDraftTools } from "./draft-tools";
 import { registerOrderTools } from "./order-tools";
 import { registerSalesTools } from "./sales-tools";
 import { registerSearchTools } from "./search-tools";
 import { registerSkills } from "./skills";
 import { registerWidgets } from "./widget-tools";
+
+// The runtime finds a Durable Object class among the entrypoint's exports.
+export { UserState } from "./user-state";
 
 // Runs on every request, so no two requests ever share a server.
 function createServer({ authInfo }: McpRequestContext) {
@@ -21,12 +25,13 @@ function createServer({ authInfo }: McpRequestContext) {
   if (!identity) throw new Error("Refusing to serve a request with no verified identity.");
 
   const server = new McpServer(
-    { name: "stockroom-sales", version: "0.8.0" },
+    { name: "stockroom-sales", version: "0.9.0" },
     { capabilities: { tools: { listChanged: false }, resources: { listChanged: false } } },
   );
 
   registerSalesTools(server, identity);
   registerOrderTools(server, identity);
+  registerDraftTools(server, identity);
   registerCompanyTools(server, identity);
   registerSearchTools(server, identity);
   registerWidgets(server, identity);

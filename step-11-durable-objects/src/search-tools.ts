@@ -7,6 +7,7 @@ import { ITERATIVE_SCAN_SQL, PASSAGES_SQL, THRESHOLD } from "./search-sql";
 import { splitRules } from "./passages";
 import { databaseError, toolError, untrusted } from "./replies";
 import { hasRole, type TenantContext } from "./tenant";
+import { rateLimited } from "./user-state";
 
 const annotations = { readOnlyHint: true, destructiveHint: false, openWorldHint: false };
 const FAILED = "The search could not run. Wait a moment, then try again.";
@@ -106,6 +107,8 @@ export function registerSearchTools(server: McpServer, ctx: TenantContext) {
       annotations: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false },
     },
     async ({ name, text }) => {
+      const limited = await rateLimited(ctx, "add_policy_document");
+      if (limited) return limited;
       if (!hasRole(ctx, "admin", "owner")) {
         return toolError("403 Forbidden: only company admins can add or replace policy documents, and your role does not allow it. Ask an admin of your company.");
       }
