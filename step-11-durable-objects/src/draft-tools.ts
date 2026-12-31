@@ -30,7 +30,7 @@ export function registerDraftTools(server: McpServer, ctx: TenantContext) {
     {
       title: "Set a product in the draft order",
       description:
-        "Build an order over several messages: sets one product's quantity in your draft order. quantity is the total wanted, not an increase: if the draft has 30 and the user says '10 more', call view_draft first and send 40. 0 removes the product. Repeating a call changes nothing. You have one draft, for one customer. Nothing is ordered until submit_draft. For an order already complete in one message use create_order.",
+        "Build an order over several messages: sets one product's quantity in your draft order. quantity is the total wanted, not an increase: if the draft has 30 and the user says '10 more', call view_draft first and send 40. 0 removes the product. Repeating a call changes nothing. You have one draft, for one customer. Nothing is ordered until submit_draft, and a draft left unchanged for 24 hours is deleted. For an order already complete in one message use create_order.",
       inputSchema: z.strictObject({
         customer_email: orderInput.shape.customer_email,
         product_name: itemInput.shape.product_name,

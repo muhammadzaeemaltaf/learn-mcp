@@ -1,6 +1,6 @@
-import { runInDurableObject } from "cloudflare:test";
-import { describe, expect, it } from "vitest";
-import { STALE_MS, userState, WINDOW_MS, WRITE_LIMIT } from "../src/user-state";
+import { runDurableObjectAlarm, runInDurableObject } from "cloudflare:test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { DRAFT_TTL_MS, STALE_MS, userState, WINDOW_MS, WRITE_LIMIT } from "../src/user-state";
 
 const a = { orgId: "org-a", userId: "user-1" };
 const b = { orgId: "org-b", userId: "user-1" };
@@ -104,5 +104,86 @@ describe("the write limit", () => {
     const full = person("full");
     await Promise.all(Array.from({ length: WRITE_LIMIT }, () => full.takeWrite()));
     expect((await person("other").takeWrite()).ok).toBe(true);
+  });
+});
+
+describe("the draft alarm", () => {
+  const HOUR = 60 * 60_000;
+  // A controlled clock, set a year ahead so that no real alarm comes due by itself during the test.
+  const start = Date.now() + 365 * 24 * HOUR;
+  const at = (hours: number) => vi.setSystemTime(start + hours * HOUR);
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    at(0);
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const scheduled = (state: ReturnType<typeof person>) => runInDurableObject(state, (_, s) => s.storage.getAlarm());
+  const draftOf = async (userId: string) => {
+    const state = person(userId);
+    await state.setItem("c@example.com", "Chair", 1);
+    return state;
+  };
+
+  it("is set 24 hours after the last change: add, clear and submit start", async () => {
+    const state = await draftOf("alarm-set");
+    expect(await scheduled(state)).toBe(start + DRAFT_TTL_MS);
+    at(1);
+    await state.beginSubmit();
+    expect(await scheduled(state)).toBe(start + HOUR + DRAFT_TTL_MS);
+    at(2);
+    await state.clear();
+    expect(await scheduled(state)).toBe(start + 2 * HOUR + DRAFT_TTL_MS);
+  });
+
+  it("keeps a draft last changed 23 hours ago", async () => {
+    const state = await draftOf("alarm-23");
+    at(23);
+    expect(await runDurableObjectAlarm(state)).toBe(true);
+    expect(await state.view()).not.toBeNull();
+    expect(await scheduled(state)).toBe(start + DRAFT_TTL_MS);
+  });
+
+  it("deletes a draft last changed 25 hours ago, and running again is harmless", async () => {
+    const state = await draftOf("alarm-25");
+    at(25);
+    expect(await runDurableObjectAlarm(state)).toBe(true);
+    expect(await state.view()).toBeNull();
+    await runInDurableObject(state, async (object) => {
+      await object.alarm();
+      await object.alarm();
+    });
+    expect(await state.view()).toBeNull();
+    expect(await scheduled(state)).toBeNull();
+  });
+
+  it("survives the old alarm after a later change", async () => {
+    const state = await draftOf("alarm-moved");
+    at(23);
+    await state.setItem("c@example.com", "Chair", 2);
+    at(24); // when the first schedule would have fired
+    await runDurableObjectAlarm(state);
+    await runDurableObjectAlarm(state);
+    expect((await state.view())?.items[0].quantity).toBe(2);
+    expect(await scheduled(state)).toBe(start + 23 * HOUR + DRAFT_TTL_MS);
+    at(47);
+    await runDurableObjectAlarm(state);
+    expect(await state.view()).toBeNull();
+  });
+
+  it("leaves a submitting draft until the 5 minute lock is stale", async () => {
+    const state = await draftOf("alarm-submitting");
+    await state.beginSubmit();
+    // An old last change with a fresh lock: not reachable today, and the alarm must still respect the lock.
+    at(25);
+    await runInDurableObject(state, (_, s) => {
+      s.storage.kv.put("draft", { ...s.storage.kv.get<object>("draft"), markedAt: Date.now() });
+    });
+    await runDurableObjectAlarm(state);
+    expect((await state.view())?.status).toBe("submitting");
+    expect(await scheduled(state)).toBe(Date.now() + STALE_MS);
+    vi.setSystemTime(Date.now() + STALE_MS);
+    await runDurableObjectAlarm(state);
+    expect(await state.view()).toBeNull();
   });
 });

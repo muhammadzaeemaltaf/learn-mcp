@@ -7,11 +7,12 @@ import type { TenantContext } from "./tenant";
 
 // "unknown": a submit failed where the order may or may not have been saved. Only clear() is allowed then.
 export type Draft = { customer_email: string; items: { product_name: string; quantity: number }[]; status: "open" | "submitting" | "unknown" };
-type Stored = Draft & { ticket?: string; markedAt?: number };
+type Stored = Draft & { updatedAt: number; ticket?: string; markedAt?: number };
 export type Outcome = "saved" | "not_saved" | "unknown";
 
 export const WRITE_LIMIT = 20; // write-tool calls per person
 export const WINDOW_MS = 60_000; // in any 60 seconds
+export const DRAFT_TTL_MS = 24 * 60 * 60_000; // since the last change
 export const MAX_LINES = 20; // the same as create_order
 // A submit that never reported back (the Worker died) stops blocking clear() after this.
 export const STALE_MS = 5 * 60_000;
@@ -27,6 +28,25 @@ export class UserState extends DurableObject<Env> {
   }
   private write(draft: Stored) {
     this.ctx.storage.kv.put("draft", draft);
+  }
+  // Not awaited, so callers stay synchronous. The reply is held back until the alarm is stored.
+  private expireLater(from = Date.now()) {
+    void this.ctx.storage.setAlarm(from + DRAFT_TTL_MS);
+  }
+
+  /**
+   * Deletes a draft left for 24 hours. It decides from the stored time, not from why it was woken,
+   * so running twice, or for a schedule that a later change replaced, does no harm.
+   */
+  async alarm() {
+    const draft = this.read();
+    if (!draft) return;
+    const now = Date.now();
+    const due = draft.updatedAt + DRAFT_TTL_MS;
+    if (now < due) return this.ctx.storage.setAlarm(due);
+    const unlocksAt = (draft.markedAt ?? 0) + STALE_MS;
+    if (draft.status === "submitting" && now < unlocksAt) return this.ctx.storage.setAlarm(unlocksAt);
+    this.ctx.storage.kv.delete("draft");
   }
 
   /**
@@ -48,7 +68,7 @@ export class UserState extends DurableObject<Env> {
 
   /** Sets the TOTAL quantity of one product, so a repeated call changes nothing. 0 removes the product. */
   setItem(customer_email: string, product_name: string, quantity: number): { draft: Draft | null } | { problem: string } {
-    const draft = this.read() ?? { customer_email, items: [], status: "open" as const };
+    const draft: Stored = this.read() ?? { customer_email, items: [], status: "open", updatedAt: 0 };
     if (draft.status !== "open") return { problem: draft.status === "submitting" ? BUSY : UNSURE };
     if (draft.customer_email !== customer_email) {
       return { problem: `The open draft is for ${JSON.stringify(draft.customer_email)}. Submit it or call clear_draft before starting one for another customer. Nothing was changed.` };
@@ -60,17 +80,19 @@ export class UserState extends DurableObject<Env> {
     else if (draft.items.length >= MAX_LINES) return { problem: `A draft holds at most ${MAX_LINES} products. Nothing was changed.` };
     else draft.items.push({ product_name, quantity });
 
+    this.expireLater();
     if (draft.items.length === 0) {
       this.ctx.storage.kv.delete("draft");
       return { draft: null };
     }
-    this.write(draft);
+    this.write({ ...draft, updatedAt: Date.now() });
     return { draft: visible(draft) };
   }
 
   clear(): { cleared: boolean } | { problem: string } {
     const draft = this.read();
     if (draft?.status === "submitting" && Date.now() - (draft.markedAt ?? 0) < STALE_MS) return { problem: BUSY };
+    this.expireLater();
     return { cleared: this.ctx.storage.kv.delete("draft") };
   }
 
@@ -80,7 +102,9 @@ export class UserState extends DurableObject<Env> {
     if (!draft) return { problem: "There is no draft to submit. Build one with add_to_draft." };
     if (draft.status !== "open") return { problem: draft.status === "submitting" ? BUSY : UNSURE };
     const ticket = crypto.randomUUID();
-    this.write({ ...draft, status: "submitting", ticket, markedAt: Date.now() });
+    const now = Date.now();
+    this.write({ ...draft, status: "submitting", ticket, markedAt: now, updatedAt: now });
+    this.expireLater(now);
     return { draft: visible(draft), ticket };
   }
 
@@ -89,7 +113,7 @@ export class UserState extends DurableObject<Env> {
     const draft = this.read();
     if (!draft || draft.ticket !== ticket) return;
     if (outcome === "saved") this.ctx.storage.kv.delete("draft");
-    else this.write({ customer_email: draft.customer_email, items: draft.items, status: outcome === "not_saved" ? "open" : "unknown" });
+    else this.write({ ...visible(draft), updatedAt: draft.updatedAt, status: outcome === "not_saved" ? "open" : "unknown" });
   }
 }
 
