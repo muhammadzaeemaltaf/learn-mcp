@@ -1,6 +1,5 @@
 # Lesson progress
-Step 11: Durable Objects. Prompts 4-6 done (draft tools, rate limit, 24h alarm).
-Done: copy, D1, KV, env files, Neon branches, connector passwords, typecheck, full tests (420/420).
-Next: deploy and test in Claude and ChatGPT (prompt 7).
-Then: plan the UserState Durable Object (prompt 2).
-Check later: step 10 NOTES.md has an empty Reflection and no defence video link.
+Step 12: Queues. Prompt 1 (copy) done: configs verified, typecheck and 445/445 tests pass.
+Waiting on me: add the 4 step-12 hosts to BLOCKED_DB_HOSTS, add the Google redirect URI, commit.
+Next: prompt 2 (plan the bulk import).
+Check later: step 10 NOTES.md has an empty Reflection and no defence video link; step 11 Reflection is empty.
