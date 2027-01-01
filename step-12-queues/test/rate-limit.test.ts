@@ -12,6 +12,7 @@ const WRITES: Record<string, object> = {
   add_to_draft: { customer_email: "c@example.com", product_name: "Chair", quantity: 1 },
   clear_draft: {},
   submit_draft: {},
+  bulk_import_orders: { csv: "customer_email,product_name,quantity\nc@example.com,Chair,1" },
   create_order: { customer_email: "c@example.com", items: [{ product_name: "Chair", quantity: 1 }] },
   update_company_settings: { currency: "PKR" },
   update_company_playbook: { monthly_sales_target: 1 },

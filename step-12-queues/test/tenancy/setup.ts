@@ -62,6 +62,13 @@ async function rebuild(ownerUrl: string, org: string, marker: string, other: str
       -- A decoy of the OTHER company on this database, so only row-level security stands between them.
       insert into public.customers values ('${other}', 777, '${otherMarker}decoy', 'decoy@${other}.example.com', '${otherMarker}city');
       insert into public.company_settings (org_id, currency, fiscal_year_start_month, sales_threshold, updated_by) values ('${other}', 'ZZZ', 1, 424242, 'decoy');
+      -- Both companies share the import ID too.
+      insert into public.imports (org_id, import_id, created_by, content_hash, total_rows) values
+        ('${org}', '00000000-0000-4000-8000-000000000002', 'test', '${marker}hash', 1),
+        ('${other}', '00000000-0000-4000-8000-000000000002', 'decoy', '${otherMarker}hash', 1);
+      insert into public.import_rows (org_id, import_id, row_no, outcome, reason) values
+        ('${org}', '00000000-0000-4000-8000-000000000002', 1, 'failed', '${marker}reason'),
+        ('${other}', '00000000-0000-4000-8000-000000000002', 1, 'failed', '${otherMarker}reason');
       -- Both companies share the document ID, so only org_id and row-level security keep the passages apart.
       insert into public.policy_documents (org_id, document_id, name, added_by) values
         ('${org}', '00000000-0000-4000-8000-000000000001', '${marker}returns', 'test'),

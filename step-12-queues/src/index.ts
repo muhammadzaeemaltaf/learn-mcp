@@ -9,6 +9,7 @@ import { handlePage, PAGE_PATHS } from "./pages";
 import { toolError, untrusted } from "./replies";
 import { registerCompanyTools } from "./company-tools";
 import { registerDraftTools } from "./draft-tools";
+import { registerImportTools } from "./import-tools";
 import { registerOrderTools } from "./order-tools";
 import { registerSalesTools } from "./sales-tools";
 import { registerSearchTools } from "./search-tools";
@@ -32,6 +33,7 @@ function createServer({ authInfo }: McpRequestContext) {
   registerSalesTools(server, identity);
   registerOrderTools(server, identity);
   registerDraftTools(server, identity);
+  registerImportTools(server, identity);
   registerCompanyTools(server, identity);
   registerSearchTools(server, identity);
   registerWidgets(server, identity);

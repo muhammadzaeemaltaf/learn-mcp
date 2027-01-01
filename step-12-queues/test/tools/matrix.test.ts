@@ -6,7 +6,7 @@ import { QUESTIONS } from "../../src/questions";
 import { A, B, bindings, call, connect, twoCompanies } from "./setup";
 
 const TABLES = [
-  "public.categories", "public.company_playbook", "public.company_settings", "public.customers", "public.order_items", "public.orders", "public.policy_documents", "public.policy_passages", "public.products",
+  "public.categories", "public.company_playbook", "public.company_settings", "public.customers", "public.import_rows", "public.imports", "public.order_items", "public.orders", "public.policy_documents", "public.policy_passages", "public.products",
   "staging.flat_sales", "staging.lines_2nf", "staging.orders_2nf", "staging.sales_1nf",
 ];
 // Schemas a person added, as opposed to Postgres's own.

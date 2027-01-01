@@ -1,4 +1,4 @@
-import { bindings, defineConfig, exports } from "cf/config";
+import { bindings, defineConfig, exports, triggers } from "cf/config";
 
 export default defineConfig(({ mode }) => ({
 	worker: {
@@ -12,6 +12,18 @@ export default defineConfig(({ mode }) => ({
 		exports: {
 			UserState: exports.durableObject({ storage: "sqlite" }),
 		},
+		// The consumer side of the import queue: Cloudflare calls this Worker's queue() handler.
+		triggers: [
+			triggers.queue({
+				name: "learn-mcp-step-12-order-imports",
+				maxBatchSize: 5, // messages per call, so at most 250 rows
+				maxBatchTimeout: 5, // seconds to wait for a batch to fill
+				maxConcurrency: 1, // one consumer at a time: order numbers are locked per company
+				maxRetries: 3,
+				retryDelay: 30, // seconds, so a short database outage can pass
+				deadLetterQueue: "learn-mcp-step-12-order-imports-dlq",
+			}),
+		],
 		env: {
 			// The public origin: the OAuth issuer and token audience are built from it.
 			// The dev server (mode "development") uses localhost; .dev.vars cannot override a text binding.
@@ -30,6 +42,8 @@ export default defineConfig(({ mode }) => ({
 			HYPERDRIVE_ENTERPRISE: bindings.hyperdrive({ id: "5215c96241b14e6b981a2a5e6b6889c8" }),
 			// Workers AI, for bge-m3 embeddings. Local dev calls the real model, so it needs a cf login.
 			AI: bindings.ai(),
+			// The producer side: bulk_import_orders sends to this queue.
+			ORDER_IMPORTS: bindings.queue({ name: "learn-mcp-step-12-order-imports" }),
 			// One object per person, named org:<orgId>:user:<userId>.
 			USER_STATE: bindings.durableObject({ worker: "learn-mcp-step-12", exportName: "UserState" }),
 			// Company settings, cached for a minute under org:<orgId>:settings.
