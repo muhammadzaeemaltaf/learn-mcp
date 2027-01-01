@@ -26,6 +26,13 @@ export async function resolveTenant(db: TenantDb, claims: { userId: string; orgI
   return { orgId: claims.orgId, userId: claims.userId, role: row.role, tier: row.tier ?? "shared", hyperdriveBinding: row.hyperdrive_binding ?? null, requestId: crypto.randomUUID() };
 }
 
+/** A company's database, whoever is asking. Only for work that must run after its starter lost access. */
+export async function companyRoute(db: TenantDb, orgId: string): Promise<Pick<TenantContext, "tier" | "hyperdriveBinding">> {
+  const row = await db.prepare("select tier, hyperdrive_binding from tenants where org_id = ?").bind(orgId).first<{ tier: string; hyperdrive_binding: string | null }>();
+  if (row && row.tier !== "shared" && row.tier !== "enterprise") throw new Error("Unknown tier in the tenants table.");
+  return { tier: (row?.tier ?? "shared") as Tier, hyperdriveBinding: row?.hyperdrive_binding ?? null };
+}
+
 /** A member can hold several roles, stored comma-separated. */
 export const hasRole = (ctx: Pick<TenantContext, "role">, ...roles: string[]) =>
   ctx.role.split(",").some((role) => roles.includes(role.trim()));

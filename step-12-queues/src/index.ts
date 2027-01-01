@@ -9,6 +9,7 @@ import { handlePage, PAGE_PATHS } from "./pages";
 import { toolError, untrusted } from "./replies";
 import { registerCompanyTools } from "./company-tools";
 import { registerDraftTools } from "./draft-tools";
+import { consumeImports } from "./import-consumer";
 import { registerImportTools } from "./import-tools";
 import { registerOrderTools } from "./order-tools";
 import { registerSalesTools } from "./sales-tools";
@@ -119,4 +120,6 @@ export default {
     if (PUBLIC_AUTH_PATHS.has(pathname) || pathname.startsWith("/.well-known/")) return (await createAuth()).handler(request);
     return new Response("Not Found", { status: 404 });
   },
+  // Both import queues: the main one and its dead-letter queue.
+  queue: consumeImports,
 } satisfies ExportedHandler<Env>;

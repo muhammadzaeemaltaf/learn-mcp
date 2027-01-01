@@ -23,6 +23,15 @@ export default defineConfig(({ mode }) => ({
 				retryDelay: 30, // seconds, so a short database outage can pass
 				deadLetterQueue: "learn-mcp-step-12-order-imports-dlq",
 			}),
+			// Messages that ran out of retries: their rows are marked failed, so the import still finishes.
+			triggers.queue({
+				name: "learn-mcp-step-12-order-imports-dlq",
+				maxBatchSize: 5,
+				maxBatchTimeout: 5,
+				maxConcurrency: 1,
+				maxRetries: 10, // there is no queue after this one, so keep trying
+				retryDelay: 300,
+			}),
 		],
 		env: {
 			// The public origin: the OAuth issuer and token audience are built from it.
